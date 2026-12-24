@@ -15,5 +15,10 @@ module.exports = {
   get corsOrigins() {
     return (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
   },
+  // Tài khoản nhận tiền; `null` nếu chưa điền đủ.
+  get bank() {
+    const { BANK_ID: id, BANK_ACCOUNT_NO: accountNo, BANK_ACCOUNT_NAME: accountName } = process.env;
+    return id && accountNo && accountName ? { id, accountNo, accountName } : null;
+  },
   required,
 };

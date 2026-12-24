@@ -1,9 +1,13 @@
 const { z } = require('zod');
-const { pageFields, flag } = require('./common');
+const { pageFields, flag, objectId } = require('./common');
 
 const note = z.string({ error: 'Ghi chú không hợp lệ' }).trim().max(500, 'Ghi chú quá dài').optional();
 
 module.exports = {
+  // multipart gửi một giá trị dưới dạng chuỗi, nhiều giá trị dưới dạng mảng.
+  uploadPhotos: z.object({
+    photoIds: z.union([z.array(objectId), objectId.transform((v) => [v])], { error: 'Mã ảnh không hợp lệ' }).optional(),
+  }),
   setSelection: z.object({
     selected: z.boolean({ error: 'Trạng thái chọn phải là true hoặc false' }),
     note,

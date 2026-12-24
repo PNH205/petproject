@@ -16,8 +16,9 @@ Lệnh này tạo cơ sở dữ liệu tạm kèm tài khoản mẫu và in thô
 1. Sao chép `.env.example` thành `.env`.
 2. Điền `JWT_SECRET` bằng chuỗi tạo từ lệnh ghi trong file.
 3. Điền `MONGODB_URI` và `CLOUDINARY_URL` theo hai phần dưới.
-4. Điền `SEED_PASSWORD`, chạy `npm run seed` để tạo tài khoản và gói mẫu.
-5. Chạy `npm run dev`.
+4. Điền `BANK_ID`, `BANK_ACCOUNT_NO`, `BANK_ACCOUNT_NAME` để khách nhận được mã QR. `BANK_ID` là mã BIN hoặc tên ngắn của ngân hàng, tra tại <https://api.vietqr.io/v2/banks>. Bỏ trống thì API mã QR trả `503`, phần còn lại vẫn chạy.
+5. Điền `SEED_PASSWORD`, chạy `npm run seed` để tạo tài khoản và gói mẫu.
+6. Chạy `npm run dev`.
 
 ### Đăng ký Cloudinary
 
@@ -55,5 +56,6 @@ Kiểm thử dùng cơ sở dữ liệu tạm, không đụng đến Atlas hay C
 - Album nháp: đánh dấu đã chụp, tải, xem, xóa ảnh, gửi album cho khách
 - Chọn ảnh: chọn và ghi chú, gửi danh sách, tính phí vượt gói, mở lại chọn ảnh
 - Album hoàn thiện: nộp bản chỉnh, gửi album, yêu cầu sửa, xác nhận, tải ảnh bằng URL có hạn
+- Thanh toán: mã QR, khách báo chuyển khoản, admin đối soát, ghi tiền mặt, hoàn tiền, hủy khoản; bàn giao
 
-Chưa có: thanh toán QR, bàn giao, thông báo, thống kê.
+Chưa có: thông báo, thống kê.

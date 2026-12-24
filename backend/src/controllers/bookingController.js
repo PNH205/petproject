@@ -31,5 +31,7 @@ module.exports = {
     res.json({ data: await bookingService.requestRevision(req.user, req.valid.params.id) }),
   approve: async (req, res) =>
     res.json({ data: await bookingService.approve(req.user, req.valid.params.id) }),
+  deliver: async (req, res) =>
+    res.json({ data: await bookingService.deliver(req.user, req.valid.params.id) }),
   logs: async (req, res) => res.json({ data: await bookingService.logs(req.user, req.valid.params.id) }),
 };

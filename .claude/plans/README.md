@@ -26,14 +26,14 @@ Kế hoạch có ba tầng: file này (toàn dự án) → `PLAN.md` của từn
 | 1.3 | [Album bản nháp](phase-1-backend/1.3-draft-album.md) | 1.2 | P1 | done | 65 ca kiểm thử đạt (13 ca mới); chưa thử với Cloudinary thật (1.7) |
 | 1.4 | [Khách chọn ảnh](phase-1-backend/1.4-photo-selection.md) | 1.3 | P1 | done | 75 ca kiểm thử đạt (10 ca mới) |
 | 1.5 | [Album hoàn thiện](phase-1-backend/1.5-final-album.md) | 1.4 | P1 | done | 88 ca kiểm thử đạt (13 ca mới); chưa thử với Cloudinary thật (1.7) |
-| 1.6 | [Thanh toán QR và bàn giao](phase-1-backend/1.6-payment-delivery.md) | 1.5 | P1 | todo | |
+| 1.6 | [Thanh toán QR và bàn giao](phase-1-backend/1.6-payment-delivery.md) | 1.5 | P1 | done | 104 ca kiểm thử đạt (16 ca mới); chưa quét thử mã QR bằng ứng dụng ngân hàng |
 | 1.7 | [Kiểm thử trọn luồng](phase-1-backend/1.7-e2e-tests.md) | 1.6 | P1 | todo | Cần khóa Cloudinary và Atlas |
 | 1.8 | [Thông báo và thống kê](phase-1-backend/1.8-notifications-stats.md) | 1.7 | P2 | todo | |
 | 2.1 | [Khung website và đăng nhập](phase-2-website/2.1-scaffold-auth.md) | 0.1 | P1 | done | 45 kiểm tra trên Chrome đạt |
 | 2.2 | [Gói chụp và tài khoản](phase-2-website/2.2-packages-users.md) | 2.1 | P1 | done | 59 kiểm tra trên Chrome đạt |
 | 2.3 | [Danh sách, chi tiết và duyệt đơn](phase-2-website/2.3-bookings.md) | 2.1, 1.2 | P1 | done | 56 kiểm tra trên Chrome đạt; cảnh báo chưa cọc (BR-08) để 2.6 vì chưa có API thanh toán |
 | 2.4 | [Lịch ekip](phase-2-website/2.4-schedule.md) | 2.3 | P1 | done | 25 kiểm tra trên Chrome đạt; đăng ký và xóa ngày nghỉ (W10, P2) chưa làm |
-| 2.5 | [Quản lý ảnh của đơn](phase-2-website/2.5-photos.md) | 2.3, 1.5 | P1 | todo | |
+| 2.5 | [Quản lý ảnh của đơn](phase-2-website/2.5-photos.md) | 2.3, 1.5 | P1 | done | 46 kiểm tra trên Chrome với Cloudinary thật đạt; thêm `photoIds` ở backend để không lưu trùng ảnh (2 ca kiểm thử mới) |
 | 2.6 | [Thanh toán và bàn giao](phase-2-website/2.6-payment-delivery.md) | 2.3, 1.6 | P1 | todo | |
 | 2.7 | [Tổng quan, nhật ký, thông báo](phase-2-website/2.7-dashboard.md) | 2.6, 1.8 | P2 | todo | |
 | 3.1 | [Khung ứng dụng và đăng nhập](phase-3-mobile/3.1-scaffold-auth.md) | 0.1 | P1 | todo | |

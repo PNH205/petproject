@@ -398,7 +398,7 @@ Mức ưu tiên: **P1** là bắt buộc để chạy trọn luồng chính, **P
 |---|---|
 | Tác nhân | Khách hàng; quản trị viên đối soát ở UC13 |
 | Tiền điều kiện | Đơn ở trạng thái cho phép thanh toán theo BR-12 |
-| Luồng chính | 1. Khách bấm "Thanh toán" trong chi tiết đơn.<br>2. Backend tính số tiền cọc hoặc số còn thiếu, trả mã QR và thông tin chuyển khoản.<br>3. Ứng dụng hiển thị mã QR, ngân hàng, số tài khoản, số tiền và nội dung chuyển khoản là mã đơn.<br>4. Khách quét mã bằng ứng dụng ngân hàng, hoặc lưu ảnh mã nếu dùng cùng một điện thoại.<br>5. Khách bấm "Tôi đã chuyển khoản".<br>6. Backend tạo khoản `pending`, thông báo cho admin.<br>7. Admin kiểm tra tài khoản ngân hàng và xác nhận; khách nhận thông báo. |
+| Luồng chính | 1. Khách bấm "Thanh toán" trong chi tiết đơn.<br>2. Backend tính số tiền cọc hoặc số còn thiếu, trả mã QR và thông tin chuyển khoản.<br>3. Ứng dụng hiển thị mã QR, ngân hàng, số tài khoản, số tiền và nội dung chuyển khoản là mã đơn bỏ dấu gạch.<br>4. Khách quét mã bằng ứng dụng ngân hàng, hoặc lưu ảnh mã nếu dùng cùng một điện thoại.<br>5. Khách bấm "Tôi đã chuyển khoản".<br>6. Backend tạo khoản `pending`, thông báo cho admin.<br>7. Admin kiểm tra tài khoản ngân hàng và xác nhận; khách nhận thông báo. |
 | Ngoại lệ | Đã có khoản chờ đối soát: hiển thị "Đang chờ studio xác nhận", không tạo khoản mới.<br>Admin không thấy tiền: từ chối kèm lý do, khách có thể báo lại.<br>Không tải được ảnh mã QR: khách vẫn sao chép được số tài khoản và nội dung. |
 | Kết quả | Khoản tiền `confirmed` và số còn thiếu giảm tương ứng |
 
@@ -501,6 +501,7 @@ Mọi collection có `_id`, `createdAt`. Các collection có dữ liệu thay đ
 | `closeReason` | String | Lý do từ chối hoặc hủy |
 | `selectionSubmittedAt`, `approvedAt`, `deliveredAt` | Date | Mốc thời gian |
 | `photoVersion` | Number | Tăng mỗi khi thêm, xóa hoặc sửa ảnh, dùng để chống xung đột với việc chuyển trạng thái (mục 8.4). Không trả qua API |
+| `paymentVersion` | Number | Tăng mỗi khi thêm hoặc đổi khoản tiền, dùng như `photoVersion`. Không trả qua API |
 
 #### `crewSchedules`
 
@@ -674,6 +675,8 @@ Chi tiết của các API trên:
 - Các API này cũng trả `review` gồm `editedCount` (số ảnh được chọn đã có bản chỉnh và không chờ sửa) và `remainingRevisions` (số lượt sửa còn lại).
 - Gửi album hoàn thiện khi còn ảnh chưa xong trả `409 PHOTOS_NOT_READY`, `details` là mảng `{ photoId, fileName }`.
 - Gửi yêu cầu sửa khi hết lượt trả `409 NO_REVISIONS_LEFT`, khi chưa đánh dấu ảnh nào trả `409 NO_PHOTOS_FLAGGED`. Xác nhận khi còn ảnh đánh dấu trả `409 PHOTOS_FLAGGED`.
+- Admin và chủ đơn nhận thêm `payment` gồm `total, paid, remaining, overpaid, hasPending, due`. `due` là khoản được phép trả lúc này `{ type, amount }`, hoặc `null`. Nhân viên không nhận `payment`, và nhật ký trả cho nhân viên không có các dòng về tiền.
+- Bàn giao khi chưa thu đủ trả `409 NOT_FULLY_PAID`, `details` gồm `remaining`. Khách trả dư vẫn bàn giao được.
 - Khi đơn bị hủy, ca làm bị xóa nên ekip không còn mở được đơn; người chỉnh ảnh vẫn xem được.
 - `q` tìm theo mã đơn, tên hoặc số điện thoại khách. `from`, `to` có dạng `YYYY-MM-DD`, tính trọn ngày theo giờ Việt Nam và lọc theo `startAt`, nên đơn chưa duyệt không xuất hiện khi dùng hai tham số này.
 - Đặt gói đã ngừng bán hoặc không tồn tại trả `409 PACKAGE_UNAVAILABLE`.
@@ -686,7 +689,7 @@ Khi mở lại chọn ảnh (T7), backend đặt lại `extraPhotoCount` về 0,
 | Phương thức | Đường dẫn | Đầu vào | Đầu ra | Quyền |
 |---|---|---|---|---|
 | GET | `/bookings/:id/photos` | `?selected&page` | Ảnh kèm URL xem trước có chữ ký | Người liên quan; khách chỉ xem từ `selecting` |
-| POST | `/bookings/:id/photos` | Các file cùng tên trường `photos`, tối đa 10 file mỗi lần | Ảnh thành công và ảnh lỗi | Nhân viên được phân công, Admin; khi `shot` |
+| POST | `/bookings/:id/photos` | Các file cùng tên trường `photos`, tối đa 10 file mỗi lần; `photoIds` không bắt buộc | Ảnh thành công và ảnh lỗi | Nhân viên được phân công, Admin; khi `shot` |
 | DELETE | `/photos/:id` | – | Thông báo | Như trên; khi `shot` |
 | PUT | `/photos/:id/selection` | `selected, note` | Ảnh | Chủ đơn; khi `selecting` |
 | PUT | `/photos/:id/final` | File `photo` | Ảnh | Người chỉnh ảnh, Admin; khi `editing` |
@@ -698,6 +701,7 @@ Chi tiết của các API trên:
 - Ảnh trả về gồm `_id, bookingId, fileName, draft, selected, selectionNote, revision, final`. `draft` gồm `width, height, bytes, uploadedAt, thumbUrl, largeUrl`; `final` như `draft`, thêm `version`, hoặc `null`.
 - Danh sách mặc định 30 ảnh mỗi trang, theo thứ tự tải lên. Khách gọi trước `selecting` nhận `404`.
 - Tải ảnh nháp trả `201` với `{ photos, errors }`; mỗi phần tử của `errors` gồm `fileName, code, message`. Từng ảnh sai định dạng, quá 10 MB hoặc lỗi kho nằm trong `errors`, kể cả khi mọi ảnh đều lỗi. Quá 10 file, không có file nào, hoặc có file trên 50 MB thì cả lô bị từ chối.
+- `photoIds` là mã do client đặt cho từng file, dạng ObjectId, cùng số lượng và thứ tự với `photos`. Ảnh đã lưu với mã đó trong cùng đơn thì backend trả lại ảnh cũ, không lưu thêm. Nhờ vậy mất kết nối rồi gửi lại, kể cả khi trình duyệt tự gửi lại, không tạo ảnh trùng.
 - Khi chọn ảnh, `note` tối đa 500 ký tự; không gửi `note` thì giữ ghi chú cũ, gửi chuỗi rỗng hoặc bỏ chọn thì xóa ghi chú.
 - Nộp bản chỉnh hoặc đánh dấu cần sửa cho ảnh khách không chọn trả `409 PHOTO_NOT_SELECTED`. Nộp bản mới sẽ tăng `version`, xóa dấu cần sửa và xóa file bản cũ.
 - Đánh dấu cần sửa phải kèm `note` (tối đa 500 ký tự); bỏ đánh dấu thì xóa `note`. Hết lượt sửa thì không đánh dấu được, trả `409 NO_REVISIONS_LEFT`.
@@ -731,6 +735,16 @@ Chi tiết của các API lịch:
 - Nhân viên gửi `staffId` của người khác thì giá trị đó bị bỏ qua. Admin đăng ký nghỉ phải gửi `staffId`.
 - Ca nghỉ cũng phải bắt đầu ở tương lai và không được trùng ca nào đã có, kể cả ca nghỉ khác.
 - Khóa nhân viên còn ca chụp chưa kết thúc trả `409 STAFF_HAS_SHIFTS`; ca nghỉ không cản việc khóa.
+
+Chi tiết của các API thanh toán:
+
+- Tiền cọc là 30% giá gói, làm tròn lên hàng nghìn, trả được khi đơn ở `confirmed`, `shot` hoặc `selecting` và số đã trả bằng 0. Từ `editing` đến `approved`, khách trả toàn bộ số còn thiếu. Ngoài ra trả `409 NOTHING_TO_PAY`.
+- Đang có khoản `pending` thì lấy mã QR và báo chuyển khoản đều trả `409 PAYMENT_PENDING`, để khách không chuyển hai lần.
+- `transferContent` là mã đơn bỏ dấu gạch, ví dụ `PS7K3F9Q`, vì VietQR không nhận ký tự đặc biệt. `bank` gồm `id, accountNo, accountName`. `qrUrl` là ảnh SVG; VietQR chuyển hướng PNG và JPG về SVG. Chưa cấu hình tài khoản trả `503 BANK_NOT_CONFIGURED`.
+- `GET /bookings/:id/payments` trả `{ payments, summary }`, khoản mới nhất ở đầu; `summary` giống `payment` trong chi tiết đơn.
+- Admin ghi tiền cọc hoặc thanh toán khi đơn từ `confirmed` đến `approved`. Hoàn tiền ghi được cả khi `cancelled` và không vượt số đã trả; sau `delivered` chỉ hoàn được phần trả dư. Vượt mức trả `409 REFUND_TOO_LARGE`, `details` gồm `limit`.
+- Khoản `pending` đối soát được ở mọi trạng thái đơn, kể cả `cancelled`.
+- Không hủy được khoản đã thu nếu số đã trả thành âm vì còn khoản hoàn tiền: trả `409 REFUND_DEPENDS_ON_PAYMENT`.
 
 ### 6.7. Ví dụ: duyệt đơn
 
@@ -787,6 +801,8 @@ Xếp lịch trên website: giờ bắt đầu gợi ý theo buổi khách muố
 Trang Việc của tôi chia ba nhóm: Sắp chụp (`confirmed`, người trong ekip), Cần tải ảnh (`shot`, mọi người được phân công), Cần chỉnh (`editing`, người chỉnh ảnh).
 
 Lịch ekip: admin thấy mọi nhân viên đang hoạt động, kể cả người không có ca, để biết ai rảnh; nhân viên đã khóa chỉ hiện khi còn ca trong tuần. Tuần và nhân viên đang lọc nằm trên URL. Phần đăng ký nghỉ (W10) thuộc P2.
+
+Tab Ảnh: mọi người được phân công tải và xóa được ảnh nháp; khi đơn `editing`, chỉ người chỉnh ảnh và admin có nút tải ảnh gốc và nộp bản chỉnh, người khác chỉ xem. Ảnh gốc tải về giữ nguyên `fileName`. Các bước đã chụp xong, gửi album nháp và gửi album hoàn thiện đều hỏi xác nhận vì không quay lại được.
 
 ```mermaid
 flowchart LR
@@ -972,7 +988,7 @@ Luồng xử lý trong backend: `route → xác thực → phân quyền → ki�
 
 **Thông báo.** Phiên bản đầu lưu trong MongoDB; ứng dụng tải lại khi mở màn hình hoặc kéo để làm mới. Thông báo đẩy qua Firebase là hướng mở rộng.
 
-**Mã QR.** Thông tin tài khoản nhận tiền đặt trong biến môi trường của backend. Backend tạo URL ảnh VietQR từ ngân hàng, số tài khoản, số tiền và mã đơn. Nội dung chuyển khoản chỉ chứa mã đơn, không chứa tên hay số điện thoại của khách. Hệ thống không nhận được tín hiệu từ ngân hàng nên bước đối soát của admin là bắt buộc.
+**Mã QR.** Thông tin tài khoản nhận tiền đặt trong biến môi trường của backend. Backend tạo URL ảnh VietQR từ ngân hàng, số tài khoản, số tiền và mã đơn. Nội dung chuyển khoản chỉ chứa mã đơn bỏ dấu gạch, không chứa tên hay số điện thoại của khách. Hệ thống không nhận được tín hiệu từ ngân hàng nên bước đối soát của admin là bắt buộc.
 
 **Giới hạn ảnh.** Chỉ nhận JPEG và PNG, tối đa 10 MB mỗi ảnh. Con số này cần đối chiếu với giới hạn của gói Cloudinary đang sử dụng.
 
@@ -1071,3 +1087,5 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 24/12/2026 | Làm rõ website: gợi ý giờ khi xếp lịch, các nhóm trong Việc của tôi |
 | 24/12/2026 | Làm rõ album hoàn thiện: `review` trong chi tiết đơn, mã lỗi khi gửi, sửa và xác nhận, quyền tải ảnh |
 | 24/12/2026 | Làm rõ website: các hàng hiển thị trong lịch ekip |
+| 24/12/2026 | Làm rõ thanh toán: `payment` trong chi tiết đơn, nội dung chuyển khoản bỏ dấu gạch, mã QR dạng SVG, trả dư và hoàn tiền |
+| 24/12/2026 | Tải ảnh nháp nhận thêm `photoIds` để gửi lại không tạo ảnh trùng; làm rõ tab Ảnh trên website |

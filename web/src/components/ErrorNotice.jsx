@@ -1,7 +1,8 @@
 import { formatRange } from '../utils/format';
 
-// Lỗi chung của biểu mẫu. Trùng lịch thì liệt kê thêm từng ca bị trùng.
+// Lỗi chung của biểu mẫu. Trùng lịch thì liệt kê thêm từng ca bị trùng, thiếu bản chỉnh thì liệt kê ảnh.
 export default function ErrorNotice({ error }) {
+  const unfinished = error.code === 'PHOTOS_NOT_READY' ? error.details : [];
   const conflicts = error.code === 'SCHEDULE_CONFLICT' ? error.details : [];
   return (
     <div className="notice notice-error" role="alert">
@@ -15,6 +16,7 @@ export default function ErrorNotice({ error }) {
           ))}
         </ul>
       )}
+      {unfinished.length > 0 && <ul>{unfinished.map((photo) => <li key={photo.photoId}>{photo.fileName}</li>)}</ul>}
     </div>
   );
 }

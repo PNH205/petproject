@@ -152,6 +152,51 @@ test('lưu bản ghi thất bại hoặc album vừa gửi thì xóa ảnh đã 
   assert.equal(await Photo.countDocuments(), 0);
 });
 
+test('gửi lại ảnh cùng photoIds không tạo ảnh trùng, kể cả khi hai lần gửi chạy song song', async () => {
+  await setStatus('shot');
+  const ids = ['65a000000000000000000001', '65a000000000000000000002'];
+  const sendWithIds = (photoIds, files = many(2)) => {
+    const req = send(shooter.auth, files);
+    for (const photoId of photoIds) req.field('photoIds', photoId);
+    return req;
+  };
+  const saved = (res) => {
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    assert.deepEqual(res.body.data.errors, []);
+    return res.body.data.photos.map((p) => p._id);
+  };
+
+  const parallel = await Promise.all([sendWithIds(ids), sendWithIds(ids)]);
+  for (const res of parallel) assert.deepEqual(saved(res), ids);
+  assert.equal(await Photo.countDocuments({ bookingId: id }), 2);
+  // File thừa của lần gửi song song phải được dọn khỏi kho.
+  assert.equal(upload.mock.callCount() - removePrivate.mock.callCount(), 2);
+
+  const uploads = upload.mock.callCount();
+  assert.deepEqual(saved(await sendWithIds(ids)), ids);
+  assert.equal(upload.mock.callCount(), uploads);
+  assert.deepEqual(saved(await sendWithIds(['65a000000000000000000003'], many(1))), ['65a000000000000000000003']);
+
+  assertError(await sendWithIds([ids[0]]), 400, 'VALIDATION_ERROR');
+  assertError(await sendWithIds([ids[0], ids[0]]), 400, 'VALIDATION_ERROR');
+  assertError(await sendWithIds(['abc', ids[0]]), 400, 'VALIDATION_ERROR');
+  assert.equal(await Photo.countDocuments({ bookingId: id }), 3);
+});
+
+test('photoIds trùng với ảnh của đơn khác thì báo lỗi, không trả ảnh của đơn đó', async () => {
+  await setStatus('shot');
+  const other = (await ctx.postBooking(customer.auth, (await ctx.makePackage()).id)).body.data._id;
+  const photoId = '65a000000000000000000009';
+  await Photo.create({
+    _id: photoId, bookingId: other, fileName: 'khác.png',
+    draft: { publicId: 'x', format: 'png', width: 1, height: 1, bytes: 1, uploadedBy: admin.user._id, uploadedAt: new Date() },
+  });
+  mock.method(console, 'error', () => {});
+  const res = await send(shooter.auth, many(1)).field('photoIds', photoId);
+  assert.deepEqual([res.body.data.photos, res.body.data.errors.length], [[], 1]);
+  assert.equal(await Photo.countDocuments({ bookingId: id }), 0);
+});
+
 test('T5: thiếu ảnh thì không gửi được, đủ ảnh thì báo khách', async () => {
   assertError(await post('publish-draft', admin.auth), 409, 'INVALID_STATUS');
   await setStatus('shot');

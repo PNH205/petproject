@@ -8,11 +8,12 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.status = status; // 0 khi không kết nối được máy chủ
     this.code = code;
-    this.details = details ?? [];
+    this.details = details ?? []; // Thường là mảng, có mã lỗi trả object.
   }
 
   // Lỗi theo từng ô nhập: { email: 'Email không hợp lệ' }
   get fieldErrors() {
+    if (!Array.isArray(this.details)) return {};
     return Object.fromEntries(
       this.details.filter((d) => d.field).map((d) => [d.field, d.message ?? this.message])
     );
@@ -28,9 +29,33 @@ function buildUrl(path, params) {
   return `${BASE_URL}${path}${text ? `?${text}` : ''}`;
 }
 
+// fetch không báo được tiến độ gửi, nên tải ảnh lên dùng XMLHttpRequest. Trả { ok, status, text } như sendFetch.
+function sendXhr(url, { method, headers, body, signal, onProgress }) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const abort = () => xhr.abort();
+    xhr.open(method, url);
+    for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value);
+    xhr.upload.onprogress = (event) => event.lengthComputable && onProgress(event.loaded / event.total);
+    xhr.onload = () => resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, text: xhr.responseText });
+    xhr.onerror = () => reject(new Error('network'));
+    xhr.onabort = () => reject(new DOMException('Đã hủy', 'AbortError'));
+    xhr.onloadend = () => signal?.removeEventListener('abort', abort);
+    signal?.addEventListener('abort', abort);
+    if (signal?.aborted) reject(new DOMException('Đã hủy', 'AbortError'));
+    else xhr.send(body);
+  });
+}
+
+async function sendFetch(url, options) {
+  const response = await fetch(url, options);
+  return { ok: response.ok, status: response.status, text: await response.text() };
+}
+
 // Trả nguyên { data, meta } của backend.
+// onProgress nhận phần đã gửi, từ 0 đến 1.
 // auth: false dành cho API đăng nhập: không gửi token, và 401 của nó không làm mất phiên.
-async function request(method, path, { body, params, signal, auth = true } = {}) {
+async function request(method, path, { body, params, signal, onProgress, auth = true } = {}) {
   const token = auth ? getSession().token : null;
   const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -40,15 +65,16 @@ async function request(method, path, { body, params, signal, auth = true } = {})
   let response;
   let payload;
   try {
-    response = await fetch(buildUrl(path, params), {
+    const send = onProgress ? sendXhr : sendFetch;
+    response = await send(buildUrl(path, params), {
       method,
       headers,
       signal,
+      onProgress,
       body: body === undefined || isForm ? body : JSON.stringify(body),
     });
-    const text = await response.text();
     try {
-      payload = JSON.parse(text);
+      payload = JSON.parse(response.text);
     } catch {
       payload = null;
     }

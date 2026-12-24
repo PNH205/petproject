@@ -76,12 +76,19 @@ async function storeImage(user, file, save) {
 
 async function saveDraft(user, booking, { _id, fileName, file }) {
   if (file.error) throw file.error;
-  return storeImage(user, file, (draft) =>
-    changePhotos(booking._id, 'shot', async (session) => {
-      const [photo] = await Photo.create([{ _id, fileName, bookingId: booking._id, draft }], { session });
-      return photo;
-    })
-  );
+  try {
+    return await storeImage(user, file, (draft) =>
+      changePhotos(booking._id, 'shot', async (session) => {
+        const [photo] = await Photo.create([{ _id, fileName, bookingId: booking._id, draft }], { session });
+        return photo;
+      })
+    );
+  } catch (err) {
+    // Hai lần gửi của cùng một ảnh chạy song song: bên lưu sau dùng lại ảnh bên trước đã lưu.
+    const saved = err.code === 11000 && (await Photo.findOne({ _id, bookingId: booking._id }));
+    if (saved) return saved;
+    throw err;
+  }
 }
 
 function describeFailure(fileName, err) {
@@ -90,20 +97,28 @@ function describeFailure(fileName, err) {
   return { fileName, code: 'INTERNAL_ERROR', message: 'Không lưu được ảnh, vui lòng thử lại' };
 }
 
-// Mỗi ảnh thành công hay lỗi độc lập với ảnh khác trong lô.
-async function uploadDrafts(user, bookingId, files) {
+/**
+ * Mỗi ảnh thành công hay lỗi độc lập với ảnh khác trong lô.
+ * `photoIds`: mã do client đặt cho từng file, để gửi lại khi mất kết nối không tạo ảnh trùng.
+ */
+async function uploadDrafts(user, bookingId, files, photoIds) {
+  if (photoIds && (photoIds.length !== files.length || new Set(photoIds).size !== files.length)) {
+    throw ApiError.invalidField('photoIds', 'Mỗi ảnh cần đúng một mã riêng');
+  }
   const booking = await getAccessibleBooking(user, bookingId);
   if (booking.status !== 'shot') throw invalidStatus();
 
   // Tạo _id trước theo thứ tự file, vì album sắp theo _id còn các ảnh tải lên song song.
-  const items = files.map((file) => ({
-    _id: new mongoose.Types.ObjectId(), fileName: file.originalname.slice(0, MAX_FILE_NAME), file,
+  const items = files.map((file, i) => ({
+    _id: new mongoose.Types.ObjectId(photoIds?.[i]), fileName: file.originalname.slice(0, MAX_FILE_NAME), file,
   }));
+  const saved = photoIds ? await Photo.find({ _id: { $in: photoIds }, bookingId: booking._id }) : [];
+  const savedById = new Map(saved.map((photo) => [photo.id, photo]));
   const photos = [];
   const errors = [];
   for (let i = 0; i < items.length; i += PARALLEL_UPLOADS) {
     const group = items.slice(i, i + PARALLEL_UPLOADS);
-    const results = await Promise.allSettled(group.map((item) => saveDraft(user, booking, item)));
+    const results = await Promise.allSettled(group.map((item) => savedById.get(String(item._id)) ?? saveDraft(user, booking, item)));
     results.forEach((result, k) => {
       if (result.status === 'fulfilled') photos.push(present(result.value, booking, user));
       else errors.push(describeFailure(group[k].fileName, result.reason));

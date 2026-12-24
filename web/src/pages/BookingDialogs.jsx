@@ -1,14 +1,21 @@
 import { useState } from 'react';
 import { useBookingAction } from '../api/bookings';
 import { api } from '../api/client';
+import ConfirmDialog from '../components/ConfirmDialog';
+import ErrorNotice from '../components/ErrorNotice';
 import Field from '../components/Field';
 import FormDialog from '../components/FormDialog';
+import { formatDateTime } from '../utils/format';
 import ScheduleFields, { EditorField, useScheduleForm } from './ScheduleFields';
 
-const CLOSE_ACTIONS = {
+const REASON_ACTIONS = {
   reject: {
     title: 'Từ chối đơn', confirmLabel: 'Từ chối đơn', success: 'Đã từ chối đơn',
     description: 'Khách sẽ thấy lý do này. Đơn đã từ chối không mở lại được.',
+  },
+  'reopen-selection': {
+    title: 'Mở lại chọn ảnh cho đơn', confirmLabel: 'Mở lại', success: 'Đã mở lại chọn ảnh cho đơn',
+    description: 'Khách chọn lại được ảnh và sẽ thấy lý do này. Các ảnh đã chọn vẫn được giữ.',
   },
   cancel: {
     title: 'Hủy đơn', confirmLabel: 'Hủy đơn', success: 'Đã hủy đơn',
@@ -16,9 +23,40 @@ const CLOSE_ACTIONS = {
   },
 };
 
-// action: 'reject' hoặc 'cancel', trùng với đường dẫn API.
-export function CloseBookingDialog({ booking, action, onClose }) {
-  const { title, description, confirmLabel, success } = CLOSE_ACTIONS[action];
+// Các bước không quay lại được nên phải xác nhận. Khóa trùng với đường dẫn API.
+const STEP_ACTIONS = {
+  'mark-shot': {
+    title: 'Đánh dấu đã chụp xong?', confirmLabel: 'Đã chụp xong', success: 'Đã đánh dấu chụp xong đơn',
+    describe: (b) => `Buổi chụp bắt đầu lúc ${formatDateTime(b.startAt)}. Sau bước này đơn không đổi lịch hay hủy được nữa.`,
+  },
+  'publish-draft': {
+    title: 'Gửi album cho khách?', confirmLabel: 'Gửi album', success: 'Đã gửi album nháp của đơn',
+    describe: () => 'Khách bắt đầu chọn ảnh ngay. Sau bước này không thêm hay xóa ảnh được nữa.',
+  },
+  'publish-final': {
+    title: 'Gửi album hoàn thiện?', confirmLabel: 'Gửi album', success: 'Đã gửi album hoàn thiện của đơn',
+    describe: () => 'Khách sẽ duyệt album. Chỉ thay được bản chỉnh nếu khách yêu cầu sửa.',
+  },
+};
+
+export function StepDialog({ booking, action, onClose }) {
+  const { title, confirmLabel, success, describe } = STEP_ACTIONS[action];
+  const step = useBookingAction({
+    mutationFn: () => api.post(`/bookings/${booking._id}/${action}`),
+    success: `${success} ${booking.code}`,
+    onDone: onClose,
+  });
+  return (
+    <ConfirmDialog open title={title} confirmLabel={confirmLabel} loading={step.isPending} onConfirm={() => step.mutate()} onClose={onClose}>
+      <p>{describe(booking)}</p>
+      {step.error && <ErrorNotice error={step.error} />}
+    </ConfirmDialog>
+  );
+}
+
+// action: khóa của REASON_ACTIONS, trùng với đường dẫn API.
+export function ReasonDialog({ booking, action, onClose }) {
+  const { title, description, confirmLabel, success } = REASON_ACTIONS[action];
   const [reason, setReason] = useState('');
   const close = useBookingAction({
     mutationFn: () => api.post(`/bookings/${booking._id}/${action}`, { reason }),

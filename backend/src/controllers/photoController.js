@@ -4,7 +4,9 @@ module.exports = {
   list: async (req, res) =>
     res.json(await photoService.list(req.user, req.valid.params.id, req.valid.query)),
   uploadDrafts: async (req, res) =>
-    res.status(201).json({ data: await photoService.uploadDrafts(req.user, req.valid.params.id, req.files) }),
+    res.status(201).json({
+      data: await photoService.uploadDrafts(req.user, req.valid.params.id, req.files, req.valid.body.photoIds),
+    }),
   setSelection: async (req, res) =>
     res.json({ data: await photoService.setSelection(req.user, req.valid.params.id, req.valid.body) }),
   uploadFinal: async (req, res) =>

@@ -1,11 +1,13 @@
 const { Router } = require('express');
 const controller = require('../controllers/bookingController');
 const photoController = require('../controllers/photoController');
+const paymentController = require('../controllers/paymentController');
 const { authenticate, authorize } = require('../middlewares/auth');
 const { imageBatch } = require('../middlewares/upload');
 const validate = require('../middlewares/validate');
 const schemas = require('../validators/booking');
-const { listPhotos } = require('../validators/photo');
+const { createPayment } = require('../validators/payment');
+const { listPhotos, uploadPhotos } = require('../validators/photo');
 const { idParams } = require('../validators/common');
 
 const router = Router();
@@ -31,8 +33,13 @@ router.post('/:id/reopen-selection', adminOnly, withId(schemas.withReason), cont
 router.post('/:id/publish-final', studioOnly, validate({ params: idParams }), controller.publishFinal);
 router.post('/:id/request-revision', customerOnly, validate({ params: idParams }), controller.requestRevision);
 router.post('/:id/approve', customerOnly, validate({ params: idParams }), controller.approve);
+router.post('/:id/deliver', adminOnly, validate({ params: idParams }), controller.deliver);
+router.get('/:id/payments', authorize('customer', 'admin'), validate({ params: idParams }), paymentController.list);
+router.post('/:id/payments', adminOnly, withId(createPayment), paymentController.create);
+router.post('/:id/payments/claim', customerOnly, validate({ params: idParams }), paymentController.claim);
+router.get('/:id/payment-qr', customerOnly, validate({ params: idParams }), paymentController.qr);
 router.get('/:id/photos', validate({ params: idParams, query: listPhotos }), photoController.list);
-router.post('/:id/photos', studioOnly, imageBatch('photos', 10), validate({ params: idParams }), photoController.uploadDrafts);
+router.post('/:id/photos', studioOnly, imageBatch('photos', 10), withId(uploadPhotos), photoController.uploadDrafts);
 router.get('/:id/logs', validate({ params: idParams }), controller.logs);
 
 module.exports = router;

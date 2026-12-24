@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../components/Toast';
 import { api } from './client';
 
-// Mọi truy vấn về đơn bắt đầu bằng 'bookings' để một lần làm mới là đủ.
-const BOOKINGS_KEY = ['bookings'];
+// Mọi truy vấn về đơn, kể cả ảnh và lịch, bắt đầu bằng khóa này để một lần làm mới là đủ.
+export const BOOKINGS_KEY = ['bookings'];
 const AVAILABLE_KEY = ['available-staff'];
 
 export const useBookings = (params, options) =>

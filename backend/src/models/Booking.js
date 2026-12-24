@@ -43,6 +43,7 @@ const bookingSchema = new Schema(
     approvedAt: { type: Date, default: null },
     deliveredAt: { type: Date, default: null },
     photoVersion: { type: Number, default: 0 },
+    paymentVersion: { type: Number, default: 0 },
   },
   {
     timestamps: true,
@@ -51,6 +52,7 @@ const bookingSchema = new Schema(
       transform(_doc, ret) {
         delete ret.id;
         delete ret.photoVersion;
+        delete ret.paymentVersion;
         delete ret.__v;
         return ret;
       },

@@ -1,31 +1,39 @@
 import { useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { useBooking } from '../api/bookings';
+import { usePhotoUploads } from '../api/photos';
 import { useAuth } from '../auth/AuthProvider';
 import Button from '../components/Button';
+import LeaveGuard from '../components/LeaveGuard';
 import { EmptyState, QueryState } from '../components/States';
 import StatusBadge from '../components/StatusBadge';
 import { formatMoney } from '../utils/format';
-import { ChangeEditorDialog, CloseBookingDialog, RescheduleDialog } from './BookingDialogs';
+import { ChangeEditorDialog, ReasonDialog, RescheduleDialog, StepDialog } from './BookingDialogs';
 import BookingInfoTab from './BookingInfoTab';
+import BookingPhotosTab from './BookingPhotosTab';
 
-// Tab Ảnh làm ở task 2.5, Thanh toán ở 2.6, Nhật ký ở 2.7.
+// Tab Thanh toán làm ở task 2.6, Nhật ký ở 2.7.
 const TABS = [
   { key: 'info', label: 'Thông tin', roles: ['admin', 'staff'] },
   { key: 'photos', label: 'Ảnh', roles: ['admin', 'staff'] },
   { key: 'payments', label: 'Thanh toán', roles: ['admin'] },
 ];
 const CANCELLABLE = ['pending', 'confirmed'];
+const REASON_DIALOGS = ['reject', 'cancel', 'reopen-selection'];
+const STEP_DIALOGS = ['mark-shot', 'publish-draft', 'publish-final'];
 
 function BookingDetail({ booking }) {
   const { user } = useAuth();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const [dialog, setDialog] = useState(null); // 'reject', 'cancel', 'reschedule' hoặc 'editor'
+  const [dialog, setDialog] = useState(null); // REASON_DIALOGS, STEP_DIALOGS, 'reschedule' hoặc 'editor'
+  const uploads = usePhotoUploads(booking._id);
   const closeDialog = () => setDialog(null);
   const tabs = TABS.filter((t) => t.roles.includes(user.role));
   const tab = tabs.find((t) => t.key === searchParams.get('tab')) ?? tabs[0];
   const { customer } = booking;
+  const isAdmin = user.role === 'admin';
+  const canMarkShot = booking.status === 'confirmed' && (isAdmin || booking.crew.some((m) => m.staffId === user._id));
 
   return (
     <>
@@ -38,9 +46,12 @@ function BookingDetail({ booking }) {
           <p>{customer.fullName}, <a href={`tel:${customer.phone}`}>{customer.phone}</a>, <a href={`mailto:${customer.email}`}>{customer.email}</a></p>
           <p>Gói {booking.packageSnapshot.name}, tổng tiền {formatMoney(booking.totalAmount)}</p>
         </div>
-        {user.role === 'admin' && CANCELLABLE.includes(booking.status) && (
-          <Button variant="secondary" onClick={() => setDialog('cancel')}>Hủy đơn</Button>
-        )}
+        <div className="row-actions">
+          {isAdmin && CANCELLABLE.includes(booking.status) && (
+            <Button variant="secondary" onClick={() => setDialog('cancel')}>Hủy đơn</Button>
+          )}
+          {canMarkShot && <Button onClick={() => setDialog('mark-shot')}>Đã chụp xong</Button>}
+        </div>
       </header>
       {booking.closeReason && <p className="notice">Lý do: {booking.closeReason}</p>}
       <nav className="tabs" aria-label="Nội dung đơn">
@@ -48,12 +59,14 @@ function BookingDetail({ booking }) {
           <Link key={t.key} to={`?tab=${t.key}`} replace state={location.state} aria-current={t === tab ? 'page' : undefined}>{t.label}</Link>
         ))}
       </nav>
-      {tab.key === 'info' ? (
-        <BookingInfoTab booking={booking} onOpenDialog={setDialog} />
-      ) : (
-        <EmptyState title="Phần này đang được xây dựng" />
-      )}
-      {(dialog === 'reject' || dialog === 'cancel') && <CloseBookingDialog booking={booking} action={dialog} onClose={closeDialog} />}
+      {tab.key === 'info' && <BookingInfoTab booking={booking} onOpenDialog={setDialog} />}
+      {tab.key === 'photos' && <BookingPhotosTab booking={booking} uploads={uploads} onOpenDialog={setDialog} />}
+      {tab.key === 'payments' && <EmptyState title="Phần này đang được xây dựng" />}
+      <LeaveGuard active={uploads.busy} title="Rời trang khi đang tải ảnh?">
+        <p>Các ảnh chưa tải xong sẽ bị hủy. Ảnh đã tải xong vẫn được giữ.</p>
+      </LeaveGuard>
+      {STEP_DIALOGS.includes(dialog) && <StepDialog booking={booking} action={dialog} onClose={closeDialog} />}
+      {REASON_DIALOGS.includes(dialog) && <ReasonDialog booking={booking} action={dialog} onClose={closeDialog} />}
       {dialog === 'reschedule' && <RescheduleDialog booking={booking} onClose={closeDialog} />}
       {dialog === 'editor' && <ChangeEditorDialog booking={booking} onClose={closeDialog} />}
     </>

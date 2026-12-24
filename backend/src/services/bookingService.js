@@ -11,6 +11,8 @@ const bookingCode = require('../utils/bookingCode');
 const escapeRegex = require('../utils/escapeRegex');
 const { paginate } = require('../utils/pagination');
 const { formatVn, toVnDate, startOfVnDay, endOfVnDay } = require('../utils/time');
+const { formatVnd } = require('../utils/money');
+const { summarizePayments } = require('./paymentSummary');
 const { assertFutureRange, assertStaff, reserve } = require('./scheduleService');
 
 const MAX_CODE_ATTEMPTS = 5;
@@ -175,8 +177,10 @@ function assertCanEdit(user, booking) {
 async function get(user, id) {
   const booking = await getAccessibleBooking(user, id);
   await booking.populate(RELATED);
-  const [selectedCount, unfinishedCount] = await Promise.all([
-    countSelected(id), Photo.countDocuments(unfinishedPhotos(id)),
+  const [selectedCount, unfinishedCount, payment] = await Promise.all([
+    countSelected(id),
+    Photo.countDocuments(unfinishedPhotos(id)),
+    user.role === 'staff' ? undefined : summarizePayments(booking), // Nhân viên không xem việc thu tiền.
   ]);
   return {
     ...booking.toJSON(),
@@ -185,6 +189,7 @@ async function get(user, id) {
       editedCount: Math.max(0, selectedCount - unfinishedCount),
       remainingRevisions: revisionsLeft(booking),
     },
+    ...(payment && { payment }),
   };
 }
 
@@ -212,7 +217,9 @@ async function update(customer, id, input) {
 
 async function logs(user, id) {
   const booking = await getAccessibleBooking(user, id);
-  return BookingLog.find({ bookingId: booking._id })
+  const filter = { bookingId: booking._id };
+  if (user.role === 'staff') filter.action = { $not: /^payment_/ }; // Ghi chú có số tiền.
+  return BookingLog.find(filter)
     .sort({ createdAt: 1, _id: 1 })
     .populate({ path: 'actor', select: 'fullName role' });
 }
@@ -497,8 +504,26 @@ async function approve(customer, id) {
   return get(customer, id);
 }
 
+async function deliver(admin, id) {
+  const booking = await getAccessibleBooking(admin, id);
+  await mongoose.connection.transaction(async (session) => {
+    // Ghi vào đơn trước rồi mới tính tiền, để không bàn giao đúng lúc một khoản bị hủy.
+    const updated = await transition({
+      booking, from: 'approved', to: 'delivered', actor: admin, action: 'deliver', session,
+      set: { deliveredAt: new Date() },
+      notify: notices([booking.customerId], 'Album đã được bàn giao', `Bạn có thể tải ảnh của đơn ${booking.code}`),
+    });
+    const { remaining } = await summarizePayments(updated, session);
+    if (remaining > 0) {
+      throw new ApiError(409, 'NOT_FULLY_PAID', `Khách còn thiếu ${formatVnd(remaining)}`, { remaining });
+    }
+  });
+  return get(admin, id);
+}
+
 module.exports = {
   create, list, get, update, logs, confirm, reject, cancel, reschedule, setEditor, markShot, publishDraft,
-  submitSelection, reopenSelection, publishFinal, requestRevision, approve,
+  submitSelection, reopenSelection, publishFinal, requestRevision, approve, deliver,
   getAccessibleBooking, transition, invalidStatus, assertCanEdit, revisionsLeft, noRevisionsLeft,
+  record, notices, activeAdminIds,
 };
