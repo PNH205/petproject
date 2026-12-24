@@ -1,6 +1,13 @@
 const { z } = require('zod');
 
-const idParams = z.object({ id: z.string().regex(/^[0-9a-f]{24}$/i, 'Mã không hợp lệ') });
+// Đưa về chữ thường để so sánh được hai mã với nhau.
+const objectId = z.string({ error: 'Mã không hợp lệ' }).regex(/^[0-9a-f]{24}$/i, 'Mã không hợp lệ').toLowerCase();
+const idParams = z.object({ id: objectId });
+
+const date = z.iso.date('Ngày phải có dạng YYYY-MM-DD');
+const dateTime = z.iso
+  .datetime({ offset: true, error: 'Thời điểm phải theo chuẩn ISO 8601 kèm múi giờ' })
+  .transform((v) => new Date(v));
 
 const pageFields = {
   page: z.coerce.number().int().min(1).default(1),
@@ -20,4 +27,4 @@ const wholeNumber = (min, label) =>
 
 const flag = z.union([z.boolean(), z.enum(['true', 'false']).transform((v) => v === 'true')]);
 
-module.exports = { idParams, pageFields, text, wholeNumber, flag };
+module.exports = { objectId, idParams, date, dateTime, pageFields, text, wholeNumber, flag };

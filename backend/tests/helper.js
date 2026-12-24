@@ -46,6 +46,10 @@ function setup() {
       packageId, preferredDate: '2099-01-15', preferredSlot: 'morning',
       locationType: 'studio', peopleCount: 2, ...extra,
     });
+    // Tạo nhanh nhân viên không cần đăng nhập.
+    ctx.makeStaff = (name, positions) => User.create({
+      fullName: name, email: `${name}@test.vn`, phone: '0912345678', role: 'staff', positions, passwordHash,
+    });
   });
   return ctx;
 }

@@ -22,14 +22,14 @@ Kế hoạch có ba tầng: file này (toàn dự án) → `PLAN.md` của từn
 |---|---|---|---|---|---|
 | 0.1 | Đặc tả và backend nền tảng | – | P1 | done | 20 ca kiểm thử đạt |
 | 1.1 | [Đơn đặt lịch](phase-1-backend/1.1-bookings.md) | 0.1 | P1 | done | 34 ca kiểm thử đạt (14 ca mới) |
-| 1.2 | [Duyệt đơn và lịch ekip](phase-1-backend/1.2-crew-schedule.md) | 1.1 | P1 | todo | |
+| 1.2 | [Duyệt đơn và lịch ekip](phase-1-backend/1.2-crew-schedule.md) | 1.1 | P1 | done | 52 ca kiểm thử đạt (18 ca mới) |
 | 1.3 | [Album bản nháp](phase-1-backend/1.3-draft-album.md) | 1.2 | P1 | todo | |
 | 1.4 | [Khách chọn ảnh](phase-1-backend/1.4-photo-selection.md) | 1.3 | P1 | todo | |
 | 1.5 | [Album hoàn thiện](phase-1-backend/1.5-final-album.md) | 1.4 | P1 | todo | |
 | 1.6 | [Thanh toán QR và bàn giao](phase-1-backend/1.6-payment-delivery.md) | 1.5 | P1 | todo | |
 | 1.7 | [Kiểm thử trọn luồng](phase-1-backend/1.7-e2e-tests.md) | 1.6 | P1 | todo | Cần khóa Cloudinary và Atlas |
 | 1.8 | [Thông báo và thống kê](phase-1-backend/1.8-notifications-stats.md) | 1.7 | P2 | todo | |
-| 2.1 | [Khung website và đăng nhập](phase-2-website/2.1-scaffold-auth.md) | 0.1 | P1 | todo | |
+| 2.1 | [Khung website và đăng nhập](phase-2-website/2.1-scaffold-auth.md) | 0.1 | P1 | done | 45 kiểm tra trên Chrome đạt |
 | 2.2 | [Gói chụp và tài khoản](phase-2-website/2.2-packages-users.md) | 2.1 | P1 | todo | |
 | 2.3 | [Danh sách, chi tiết và duyệt đơn](phase-2-website/2.3-bookings.md) | 2.1, 1.2 | P1 | todo | |
 | 2.4 | [Lịch ekip](phase-2-website/2.4-schedule.md) | 2.3 | P1 | todo | |

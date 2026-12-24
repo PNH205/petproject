@@ -7,5 +7,15 @@ module.exports = {
   get: async (req, res) => res.json({ data: await bookingService.get(req.user, req.valid.params.id) }),
   update: async (req, res) =>
     res.json({ data: await bookingService.update(req.user, req.valid.params.id, req.valid.body) }),
+  confirm: async (req, res) =>
+    res.json({ data: await bookingService.confirm(req.user, req.valid.params.id, req.valid.body) }),
+  reject: async (req, res) =>
+    res.json({ data: await bookingService.reject(req.user, req.valid.params.id, req.valid.body.reason) }),
+  cancel: async (req, res) =>
+    res.json({ data: await bookingService.cancel(req.user, req.valid.params.id, req.valid.body.reason) }),
+  reschedule: async (req, res) =>
+    res.json({ data: await bookingService.reschedule(req.user, req.valid.params.id, req.valid.body) }),
+  setEditor: async (req, res) =>
+    res.json({ data: await bookingService.setEditor(req.user, req.valid.params.id, req.valid.body.editorId) }),
   logs: async (req, res) => res.json({ data: await bookingService.logs(req.user, req.valid.params.id) }),
 };

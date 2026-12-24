@@ -12,7 +12,7 @@ Khi mã nguồn cần khác đặc tả, sửa `document/DOC.md` trong cùng l�
 ## Cấu trúc
 
 - `backend/`: Node.js, Express 5, Mongoose, CommonJS
-- `web/`: React, Vite (tạo ở task 2.1)
+- `web/`: React, Vite, React Router, TanStack Query
 - `mobile/`: React Native, Expo (tạo ở task 3.1)
 
 ## Lệnh backend (chạy trong `backend/`)
@@ -20,6 +20,14 @@ Khi mã nguồn cần khác đặc tả, sửa `document/DOC.md` trong cùng l�
 - `npm test`: toàn bộ kiểm thử; một file: `node --test tests/auth.test.js`
 - `npm run dev:memory`: API với DB tạm và tài khoản mẫu, chỉ truy cập được từ máy này
 - `npm run dev`: API với `.env` thật
+
+## Lệnh website (chạy trong `web/`)
+
+- Lần đầu: `npm install`, sao chép `.env.example` thành `.env`
+- `npm run dev`: website tại http://localhost:5173, cần backend đang chạy và `CORS_ORIGINS` có địa chỉ này
+- `npm run build`: tạo bản phát hành vào `web/dist/`
+
+Trang mới khai báo trong `web/src/routes.jsx` (đường dẫn, vai trò, menu). Gọi API qua `web/src/api/client.js`; nhãn và định dạng nằm trong `web/src/utils/`.
 
 ## Quy ước
 

@@ -1,8 +1,7 @@
 const { z } = require('zod');
 const { STATUSES, SLOTS, LOCATION_TYPES } = require('../models/Booking');
-const { pageFields, wholeNumber, idParams } = require('./common');
-
-const date = z.iso.date('Ngày phải có dạng YYYY-MM-DD');
+const { CREW_POSITIONS } = require('../models/CrewSchedule');
+const { pageFields, text, wholeNumber, objectId, date, dateTime } = require('./common');
 
 // Ngày quá khứ và địa chỉ bắt buộc là quy tắc nghiệp vụ, kiểm tra ở bookingService.
 const details = z.object({
@@ -15,8 +14,22 @@ const details = z.object({
 });
 
 module.exports = {
-  createBooking: details.extend({ packageId: idParams.shape.id }),
+  createBooking: details.extend({ packageId: objectId }),
   updateBooking: details.partial(),
+  // Thành phần ekip và giờ hợp lệ là quy tắc nghiệp vụ, kiểm tra ở service.
+  setSchedule: z.object({
+    startAt: dateTime,
+    endAt: dateTime,
+    crew: z
+      .array(
+        z.object({ staffId: objectId, position: z.enum(CREW_POSITIONS, { error: 'Vị trí không hợp lệ' }) }),
+        { error: 'Ekip là bắt buộc' }
+      )
+      .max(20, 'Ekip quá đông'),
+    editorId: objectId,
+  }),
+  setEditor: z.object({ editorId: objectId }),
+  closeBooking: z.object({ reason: text(500, 'Lý do') }),
   listBookings: z.object({
     ...pageFields,
     status: z.enum(STATUSES).optional(),

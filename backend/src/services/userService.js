@@ -1,3 +1,5 @@
+const mongoose = require('mongoose');
+const CrewSchedule = require('../models/CrewSchedule');
 const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
 const escapeRegex = require('../utils/escapeRegex');
@@ -34,12 +36,24 @@ async function update(id, input) {
   return user.save();
 }
 
-// Khi có collection crewSchedules: từ chối khóa nhân viên còn ca chụp sắp tới (UC15).
 async function setStatus(actor, id, isActive) {
   const user = await getOrThrow(id);
   if (user.id === actor.id) throw new ApiError(409, 'CANNOT_LOCK_SELF', 'Không thể tự khóa tài khoản của mình');
-  user.isActive = isActive;
-  return user.save();
+  // Ghi vào nhân viên trước rồi mới kiểm tra ca, để xung đột với việc xếp ca đang diễn ra (mục 8.4).
+  return mongoose.connection.transaction(async (session) => {
+    const updated = await User.findByIdAndUpdate(
+      id,
+      { $set: { isActive }, $inc: { scheduleVersion: 1 } },
+      { returnDocument: 'after', session }
+    );
+    const hasShift =
+      !isActive &&
+      (await CrewSchedule.exists({ staffId: id, type: 'shoot', endAt: { $gt: new Date() } }).session(session));
+    if (hasShift) {
+      throw new ApiError(409, 'STAFF_HAS_SHIFTS', 'Nhân viên còn ca chụp chưa kết thúc, hãy đổi ekip trước khi khóa');
+    }
+    return updated;
+  });
 }
 
 module.exports = { list, createStaff, update, setStatus };

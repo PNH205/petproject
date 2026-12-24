@@ -7,4 +7,10 @@ const toVnDate = (date) => new Date(date.getTime() + OFFSET_MS).toISOString().sl
 const startOfVnDay = (ymd) => new Date(`${ymd}T00:00:00+07:00`);
 const endOfVnDay = (ymd) => new Date(startOfVnDay(ymd).getTime() + DAY_MS); // Không bao gồm mốc này.
 
-module.exports = { toVnDate, startOfVnDay, endOfVnDay };
+// Dạng "08:30 15/01/2027" theo giờ Việt Nam, dùng trong thông báo và nhật ký.
+function formatVn(date) {
+  const [ymd, time] = new Date(date.getTime() + OFFSET_MS).toISOString().split('T');
+  return `${time.slice(0, 5)} ${ymd.split('-').reverse().join('/')}`;
+}
+
+module.exports = { formatVn, toVnDate, startOfVnDay, endOfVnDay };

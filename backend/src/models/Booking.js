@@ -60,6 +60,13 @@ bookingSchema.virtual('customer', {
   ref: 'User', localField: 'customerId', foreignField: '_id', justOne: true,
 });
 
+bookingSchema.virtual('editor', {
+  ref: 'User', localField: 'editorId', foreignField: '_id', justOne: true,
+});
+bookingSchema.virtual('crew', {
+  ref: 'CrewSchedule', localField: '_id', foreignField: 'bookingId',
+});
+
 bookingSchema.index({ code: 1 }, { unique: true });
 bookingSchema.index({ customerId: 1, createdAt: -1 });
 bookingSchema.index({ status: 1, createdAt: -1 });

@@ -507,7 +507,7 @@ Mọi collection có `_id`, `createdAt`. Các collection có dữ liệu thay đ
 | `staffId` | ObjectId → users | Bắt buộc |
 | `type` | String | `shoot`, `day_off` |
 | `bookingId` | ObjectId → bookings | Chỉ với `shoot` |
-| `position` | String | Vị trí trong buổi chụp |
+| `position` | String | Vị trí trong buổi chụp: `photographer`, `assistant`, `makeup`; chỉ với `shoot` |
 | `startAt`, `endAt` | Date | Bắt buộc |
 | `note` | String | Lý do nghỉ |
 
@@ -596,8 +596,8 @@ Lỗi:
 {
   "error": {
     "code": "SCHEDULE_CONFLICT",
-    "message": "Nhân viên đã có lịch trong khung giờ này",
-    "details": [{ "staffId": "665f...", "fullName": "Nguyễn Văn A" }]
+    "message": "Nhân viên đã có lịch trong khung giờ này: Nguyễn Văn A",
+    "details": [{ "staffId": "665f...", "fullName": "Nguyễn Văn A", "type": "shoot", "startAt": "2027-01-15T01:30:00Z", "endAt": "2027-01-15T04:30:00Z" }]
   }
 }
 ```
@@ -662,7 +662,10 @@ Lỗi:
 
 Chi tiết của các API trên:
 
-- Đơn trong danh sách và trang chi tiết có thêm `customer` gồm `fullName, phone, email`.
+- Đơn trong danh sách và trang chi tiết có thêm `customer` gồm `fullName, phone, email`; `editor` gồm `fullName`; `crew` là mảng `{ staffId, position, staff: { fullName } }`.
+- Nhân viên không hợp lệ (không tồn tại, bị khóa, sai vị trí), ekip thiếu thợ chụp hoặc lặp người, `endAt` không sau `startAt`, `startAt` không ở tương lai đều trả `400 VALIDATION_ERROR`.
+- Trùng lịch trả `409 SCHEDULE_CONFLICT`, `details` liệt kê từng ca bị trùng. Khách hủy muộn hơn mốc ở BR-04 trả `409 CANCEL_TOO_LATE`.
+- Khi đơn bị hủy, ca làm bị xóa nên ekip không còn mở được đơn; người chỉnh ảnh vẫn xem được.
 - `q` tìm theo mã đơn, tên hoặc số điện thoại khách. `from`, `to` có dạng `YYYY-MM-DD`, tính trọn ngày theo giờ Việt Nam và lọc theo `startAt`, nên đơn chưa duyệt không xuất hiện khi dùng hai tham số này.
 - Đặt gói đã ngừng bán hoặc không tồn tại trả `409 PACKAGE_UNAVAILABLE`.
 - Đơn chụp tại `studio` không lưu `address`. Khi đổi từ `outdoor` sang `studio`, địa chỉ cũ bị xóa.
@@ -702,6 +705,13 @@ Bản chỉnh đang làm dở không được trả cho khách: trường `final
 | PUT | `/notifications/:id/read` | – | Thông báo | Người nhận |
 | PUT | `/notifications/read-all` | – | Số bản ghi | Đã đăng nhập |
 | GET | `/stats/overview` | `?from&to` | Số đơn, doanh thu, gói phổ biến | Admin |
+
+Chi tiết của các API lịch:
+
+- `GET /schedules` bắt buộc có `from`, `to` dạng `YYYY-MM-DD` theo giờ Việt Nam, tính trọn ngày; ca kéo qua nửa đêm xuất hiện ở cả hai ngày. Mỗi ca kèm `staff` và `booking` (`code, status, locationType, address`). Không phân trang.
+- Nhân viên gửi `staffId` của người khác thì giá trị đó bị bỏ qua. Admin đăng ký nghỉ phải gửi `staffId`.
+- Ca nghỉ cũng phải bắt đầu ở tương lai và không được trùng ca nào đã có, kể cả ca nghỉ khác.
+- Khóa nhân viên còn ca chụp chưa kết thúc trả `409 STAFF_HAS_SHIFTS`; ca nghỉ không cản việc khóa.
 
 ### 6.7. Ví dụ: duyệt đơn
 
@@ -750,6 +760,8 @@ Phản hồi `200` (rút gọn):
 | Lịch ekip | `/schedule` | Admin, Staff | Lịch tuần, đăng ký nghỉ |
 | Gói chụp | `/packages` | Admin | Danh sách, thêm, sửa, ngừng bán |
 | Tài khoản | `/users` | Admin | Nhân viên, khách hàng, khóa tài khoản |
+
+Trang Tổng quan thuộc P2. Khi chưa có, `/` chuyển admin đến `/bookings` và nhân viên đến `/my-work`. Tài khoản `customer` đăng nhập website thì được báo dùng ứng dụng di động và không giữ phiên.
 
 ```mermaid
 flowchart LR
@@ -886,7 +898,7 @@ Website và Android dùng chung một backend và một cơ sở dữ liệu. Fi
 | Backend | Node.js, Express, Mongoose | Theo yêu cầu dự án |
 | Cơ sở dữ liệu | MongoDB Atlas | Chạy dạng replica set, điều kiện cần để dùng transaction |
 | Kho ảnh | Cloudinary | Tạo sẵn ảnh thu nhỏ, dấu mờ và URL có chữ ký |
-| Website | React, Vite, React Router | Phù hợp giao diện quản trị nhiều trạng thái |
+| Website | React, Vite, React Router, TanStack Query | Phù hợp giao diện quản trị nhiều trạng thái |
 | Android | React Native với Expo, React Navigation | Dùng chung JavaScript và React với website; chạy thử ngay trên điện thoại, không cần cài Android Studio |
 | Mã QR | VietQR (ảnh tạo qua `img.vietqr.io`) | Mã theo chuẩn chuyển khoản tại Việt Nam, điền sẵn số tiền và nội dung |
 | Kiểm thử API | Bộ kiểm thử có sẵn của Node.js, Supertest, Postman | Tự động hóa luồng chính, thử tay các trường hợp còn lại |
@@ -929,7 +941,7 @@ Luồng xử lý trong backend: `route → xác thực → phân quyền → ki�
 
 **Bảo vệ ảnh.** Ảnh khách được lưu ở chế độ cần chữ ký. Backend kiểm tra quyền rồi mới tạo URL. Bản xem trước có kích thước giới hạn và dấu mờ. Chữ ký gắn với phép biến đổi nên không thể sửa URL để bỏ dấu mờ, nhưng URL xem trước không tự hết hạn: ai có được URL vẫn xem được bản có dấu mờ. Bản đầy đủ chỉ tải được qua URL riêng hết hạn sau 5 phút. API không trả `publicId` thành trường riêng.
 
-**Phiên đăng nhập.** JWT có hạn 7 ngày. Mỗi request, backend đọc lại người dùng để tài khoản bị khóa mất quyền ngay. Ứng dụng di động lưu token bằng `expo-secure-store`, không dùng AsyncStorage vì AsyncStorage không mã hóa.
+**Phiên đăng nhập.** JWT có hạn 7 ngày. Mỗi request, backend đọc lại người dùng để tài khoản bị khóa mất quyền ngay. Ứng dụng di động lưu token bằng `expo-secure-store`, không dùng AsyncStorage vì AsyncStorage không mã hóa. Website lưu token trong `localStorage` để giữ phiên khi tải lại trang; gặp `401` thì xóa phiên và về trang đăng nhập.
 
 **Thông báo.** Phiên bản đầu lưu trong MongoDB; ứng dụng tải lại khi mở màn hình hoặc kéo để làm mới. Thông báo đẩy qua Firebase là hướng mở rộng.
 
@@ -1025,3 +1037,5 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 24/12/2026 | Chốt React Native, Cloudinary; thêm thanh toán bằng mã QR (UC17); lập kế hoạch bốn ngày cho một người |
 | 24/12/2026 | Chia kế hoạch thành các task; làm rõ URL xem trước có chữ ký nhưng không tự hết hạn |
 | 24/12/2026 | Làm rõ API đơn đặt lịch: thông tin khách kèm theo, bộ lọc ngày, lỗi gói ngừng bán, địa chỉ khi chụp tại studio |
+| 24/12/2026 | Làm rõ website: trang mở sau đăng nhập khi chưa có Tổng quan, cách lưu phiên, từ chối tài khoản khách |
+| 24/12/2026 | Làm rõ API duyệt đơn và lịch: vị trí trong ekip, dữ liệu kèm theo đơn, mã lỗi, điều kiện của ca nghỉ |
