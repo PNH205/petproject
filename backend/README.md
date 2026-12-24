@@ -49,5 +49,6 @@ Kiểm thử dùng cơ sở dữ liệu tạm, không đụng đến Atlas hay C
 - Đăng ký, đăng nhập, hồ sơ, đổi mật khẩu
 - Quản lý tài khoản nhân viên và khách hàng
 - Quản lý gói chụp, ảnh bìa
+- Đơn đặt lịch: tạo, xem, tìm, sửa, nhật ký
 
-Chưa có: đơn đặt lịch, lịch ekip, ảnh của đơn, thanh toán QR, bàn giao, thông báo, thống kê.
+Chưa có: duyệt và hủy đơn, lịch ekip, ảnh của đơn, thanh toán QR, bàn giao, thông báo, thống kê.

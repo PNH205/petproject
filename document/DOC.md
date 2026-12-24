@@ -660,6 +660,13 @@ Lỗi:
 | POST | `/bookings/:id/deliver` | – | Đơn | Admin (T11) |
 | GET | `/bookings/:id/logs` | – | Nhật ký | Người liên quan |
 
+Chi tiết của các API trên:
+
+- Đơn trong danh sách và trang chi tiết có thêm `customer` gồm `fullName, phone, email`.
+- `q` tìm theo mã đơn, tên hoặc số điện thoại khách. `from`, `to` có dạng `YYYY-MM-DD`, tính trọn ngày theo giờ Việt Nam và lọc theo `startAt`, nên đơn chưa duyệt không xuất hiện khi dùng hai tham số này.
+- Đặt gói đã ngừng bán hoặc không tồn tại trả `409 PACKAGE_UNAVAILABLE`.
+- Đơn chụp tại `studio` không lưu `address`. Khi đổi từ `outdoor` sang `studio`, địa chỉ cũ bị xóa.
+
 Khi mở lại chọn ảnh (T7), backend đặt lại `extraPhotoCount` về 0 và `totalAmount` về giá gói; các ảnh đã chọn được giữ nguyên để khách sửa tiếp.
 
 ### 6.5. Ảnh
@@ -1017,3 +1024,4 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 24/12/2026 | Tạo bản đặc tả và thiết kế đầu tiên |
 | 24/12/2026 | Chốt React Native, Cloudinary; thêm thanh toán bằng mã QR (UC17); lập kế hoạch bốn ngày cho một người |
 | 24/12/2026 | Chia kế hoạch thành các task; làm rõ URL xem trước có chữ ký nhưng không tự hết hạn |
+| 24/12/2026 | Làm rõ API đơn đặt lịch: thông tin khách kèm theo, bộ lọc ngày, lỗi gói ngừng bán, địa chỉ khi chụp tại studio |

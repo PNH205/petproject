@@ -1,9 +1,8 @@
 const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
+const escapeRegex = require('../utils/escapeRegex');
 const { paginate } = require('../utils/pagination');
 const { hashPassword } = require('./authService');
-
-const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function list({ role, position, q, page, limit }) {
   const filter = {};

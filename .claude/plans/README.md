@@ -21,7 +21,7 @@ Kế hoạch có ba tầng: file này (toàn dự án) → `PLAN.md` của từn
 | Mã | Task | Phụ thuộc | Ưu tiên | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|
 | 0.1 | Đặc tả và backend nền tảng | – | P1 | done | 20 ca kiểm thử đạt |
-| 1.1 | [Đơn đặt lịch](phase-1-backend/1.1-bookings.md) | 0.1 | P1 | todo | |
+| 1.1 | [Đơn đặt lịch](phase-1-backend/1.1-bookings.md) | 0.1 | P1 | done | 34 ca kiểm thử đạt (14 ca mới) |
 | 1.2 | [Duyệt đơn và lịch ekip](phase-1-backend/1.2-crew-schedule.md) | 1.1 | P1 | todo | |
 | 1.3 | [Album bản nháp](phase-1-backend/1.3-draft-album.md) | 1.2 | P1 | todo | |
 | 1.4 | [Khách chọn ảnh](phase-1-backend/1.4-photo-selection.md) | 1.3 | P1 | todo | |

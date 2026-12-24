@@ -5,6 +5,7 @@ const env = require('./config/env');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const packageRoutes = require('./routes/packageRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
 function createApp() {
@@ -17,6 +18,7 @@ function createApp() {
   app.use('/api/v1/auth', authRoutes());
   app.use('/api/v1/users', userRoutes);
   app.use('/api/v1/packages', packageRoutes);
+  app.use('/api/v1/bookings', bookingRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

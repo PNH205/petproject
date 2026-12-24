@@ -1,11 +1,16 @@
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const Package = require('../models/Package');
+const Booking = require('../models/Booking');
+const BookingLog = require('../models/BookingLog');
+const Notification = require('../models/Notification');
+
+const MODELS = [User, Package, Booking, BookingLog, Notification];
 
 async function connectDb(uri) {
   await mongoose.connect(uri);
-  // Chờ tạo xong index, đặc biệt là index duy nhất của email.
-  await Promise.all([User.init(), Package.init()]);
+  // Chờ tạo xong index, đặc biệt là các index duy nhất.
+  await Promise.all(MODELS.map((m) => m.init()));
 }
 
 module.exports = { connectDb, disconnectDb: () => mongoose.disconnect() };

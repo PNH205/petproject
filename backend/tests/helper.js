@@ -9,6 +9,7 @@ process.env.CLOUDINARY_URL = ''; // Kiểm thử không bao giờ gọi Cloudina
 const { connectDb } = require('../src/config/db');
 const createApp = require('../src/app');
 const User = require('../src/models/User');
+const Package = require('../src/models/Package');
 const { hashPassword } = require('../src/services/authService');
 
 const PASSWORD = 'matkhau123';
@@ -36,6 +37,15 @@ function setup() {
       const res = await ctx.api.post('/api/v1/auth/login').send({ email: user.email, password: PASSWORD });
       return { user, auth: { Authorization: `Bearer ${res.body.data.token}` } };
     };
+    ctx.makePackage = (extra = {}) => Package.create({
+      name: 'Chân dung', description: 'Mô tả', category: 'portrait', price: 1000000,
+      durationMinutes: 60, includedPhotos: 10, extraPhotoPrice: 50000, maxRevisions: 1, ...extra,
+    });
+    // Gửi yêu cầu chụp qua API; trả nguyên response để ca kiểm thử tự kiểm tra.
+    ctx.postBooking = (auth, packageId, extra = {}) => ctx.api.post('/api/v1/bookings').set(auth).send({
+      packageId, preferredDate: '2099-01-15', preferredSlot: 'morning',
+      locationType: 'studio', peopleCount: 2, ...extra,
+    });
   });
   return ctx;
 }
