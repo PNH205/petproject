@@ -94,7 +94,8 @@ Tài khoản nhân viên do quản trị viên tạo. API đăng ký công khai 
 | Hủy đơn | Có | – | Đơn của mình, theo quy tắc BR-04 |
 | Xem lịch | Tất cả | Lịch của mình | – |
 | Đăng ký ngày nghỉ | Cho mọi nhân viên | Cho mình | – |
-| Đánh dấu đã chụp, tải ảnh nháp, gửi album nháp | Có | Đơn được phân công | – |
+| Đánh dấu đã chụp | Có | Ekip của đơn | – |
+| Tải ảnh nháp, gửi album nháp | Có | Đơn được phân công | – |
 | Chọn ảnh, gửi danh sách | – | – | Đơn của mình |
 | Tải ảnh đã chỉnh, gửi album hoàn thiện | Có | Người chỉnh ảnh của đơn | – |
 | Yêu cầu sửa, xác nhận album | – | – | Đơn của mình |
@@ -499,6 +500,7 @@ Mọi collection có `_id`, `createdAt`. Các collection có dữ liệu thay đ
 | `revisionCount` | Number | Số lượt sửa đã dùng |
 | `closeReason` | String | Lý do từ chối hoặc hủy |
 | `selectionSubmittedAt`, `approvedAt`, `deliveredAt` | Date | Mốc thời gian |
+| `photoVersion` | Number | Tăng mỗi khi thêm, xóa hoặc sửa ảnh, dùng để chống xung đột với việc chuyển trạng thái (mục 8.4). Không trả qua API |
 
 #### `crewSchedules`
 
@@ -519,7 +521,7 @@ Ekip của một đơn chỉ được lưu ở đây, không lặp lại trong `
 |---|---|---|
 | `bookingId` | ObjectId → bookings | Bắt buộc |
 | `fileName` | String | Tên file gốc, giúp đối chiếu khi chỉnh |
-| `draft` | Object | `publicId`, `width`, `height`, `bytes`, `uploadedBy`, `uploadedAt` |
+| `draft` | Object | `publicId`, `format`, `width`, `height`, `bytes`, `uploadedBy`, `uploadedAt` |
 | `selected` | Boolean | Mặc định `false` |
 | `selectionNote` | String | Ghi chú chỉnh sửa của khách |
 | `final` | Object, có thể `null` | Như `draft`, thêm `version` |
@@ -665,6 +667,8 @@ Chi tiết của các API trên:
 - Đơn trong danh sách và trang chi tiết có thêm `customer` gồm `fullName, phone, email`; `editor` gồm `fullName`; `crew` là mảng `{ staffId, position, staff: { fullName } }`.
 - Nhân viên không hợp lệ (không tồn tại, bị khóa, sai vị trí), ekip thiếu thợ chụp hoặc lặp người, `endAt` không sau `startAt`, `startAt` không ở tương lai đều trả `400 VALIDATION_ERROR`.
 - Trùng lịch trả `409 SCHEDULE_CONFLICT`, `details` liệt kê từng ca bị trùng. Khách hủy muộn hơn mốc ở BR-04 trả `409 CANCEL_TOO_LATE`.
+- Đánh dấu đã chụp trước `startAt` trả `409 SHOOT_NOT_STARTED`. Người chỉnh ảnh không thuộc ekip xem được đơn nhưng không đánh dấu được, trả `403`.
+- Gửi album nháp khi chưa đủ ảnh trả `409 NOT_ENOUGH_PHOTOS`, `details` gồm `required, uploaded, missing`.
 - Khi đơn bị hủy, ca làm bị xóa nên ekip không còn mở được đơn; người chỉnh ảnh vẫn xem được.
 - `q` tìm theo mã đơn, tên hoặc số điện thoại khách. `from`, `to` có dạng `YYYY-MM-DD`, tính trọn ngày theo giờ Việt Nam và lọc theo `startAt`, nên đơn chưa duyệt không xuất hiện khi dùng hai tham số này.
 - Đặt gói đã ngừng bán hoặc không tồn tại trả `409 PACKAGE_UNAVAILABLE`.
@@ -677,12 +681,18 @@ Khi mở lại chọn ảnh (T7), backend đặt lại `extraPhotoCount` về 0 
 | Phương thức | Đường dẫn | Đầu vào | Đầu ra | Quyền |
 |---|---|---|---|---|
 | GET | `/bookings/:id/photos` | `?selected&page` | Ảnh kèm URL xem trước có chữ ký | Người liên quan; khách chỉ xem từ `selecting` |
-| POST | `/bookings/:id/photos` | File `photos[]`, tối đa 10 file mỗi lần | Ảnh thành công và ảnh lỗi | Nhân viên được phân công, Admin; khi `shot` |
+| POST | `/bookings/:id/photos` | Các file cùng tên trường `photos`, tối đa 10 file mỗi lần | Ảnh thành công và ảnh lỗi | Nhân viên được phân công, Admin; khi `shot` |
 | DELETE | `/photos/:id` | – | Thông báo | Như trên; khi `shot` |
 | PUT | `/photos/:id/selection` | `selected, note` | Ảnh | Chủ đơn; khi `selecting` |
 | PUT | `/photos/:id/final` | File `photo` | Ảnh | Người chỉnh ảnh, Admin; khi `editing` |
 | PUT | `/photos/:id/revision` | `requested, note` | Ảnh | Chủ đơn; khi `reviewing` |
 | GET | `/photos/:id/download` | `?type=draft` hoặc `final` | URL tải có hạn ngắn | Người chỉnh ảnh, Admin; chủ đơn chỉ `final` khi `delivered` |
+
+Chi tiết của các API trên:
+
+- Ảnh trả về gồm `_id, bookingId, fileName, draft, selected, selectionNote, revision, final`. `draft` gồm `width, height, bytes, uploadedAt, thumbUrl, largeUrl`; `final` như `draft`, thêm `version`, hoặc `null`.
+- Danh sách mặc định 30 ảnh mỗi trang, theo thứ tự tải lên. Khách gọi trước `selecting` nhận `404`.
+- Tải ảnh nháp trả `201` với `{ photos, errors }`; mỗi phần tử của `errors` gồm `fileName, code, message`. Từng ảnh sai định dạng, quá 10 MB hoặc lỗi kho nằm trong `errors`, kể cả khi mọi ảnh đều lỗi. Quá 10 file, không có file nào, hoặc có file trên 50 MB thì cả lô bị từ chối.
 
 Bản chỉnh đang làm dở không được trả cho khách: trường `final` chỉ xuất hiện trong phản hồi cho khách khi đơn ở `reviewing`, `approved` hoặc `delivered`.
 
@@ -939,6 +949,8 @@ Luồng xử lý trong backend: `route → xác thực → phân quyền → ki�
 
 **Chống trùng lịch đồng thời.** Chỉ kiểm tra rồi thêm ca là chưa đủ: hai yêu cầu có thể cùng thấy nhân viên đang rảnh. Khi duyệt đơn, đổi lịch hoặc đăng ký nghỉ, backend mở transaction, tăng `scheduleVersion` của từng nhân viên trước, sau đó mới kiểm tra trùng và lưu ca. Hai transaction cùng sửa một nhân viên sẽ xung đột, một bên phải chạy lại và nhìn thấy ca vừa thêm.
 
+**Ảnh và trạng thái đơn.** Tải một lô ảnh mất nhiều giây, trong lúc đó đơn có thể đã đổi trạng thái. Mỗi lần thêm, xóa hoặc sửa ảnh, backend mở transaction và tăng `photoVersion` của đơn với điều kiện đơn còn đúng trạng thái, rồi mới ghi ảnh. Khi gửi album, backend đổi trạng thái trước rồi mới đếm ảnh. Hai thao tác song song vì vậy xung đột trên cùng một đơn và không tạo album thiếu ảnh.
+
 **Bảo vệ ảnh.** Ảnh khách được lưu ở chế độ cần chữ ký. Backend kiểm tra quyền rồi mới tạo URL. Bản xem trước có kích thước giới hạn và dấu mờ. Chữ ký gắn với phép biến đổi nên không thể sửa URL để bỏ dấu mờ, nhưng URL xem trước không tự hết hạn: ai có được URL vẫn xem được bản có dấu mờ. Bản đầy đủ chỉ tải được qua URL riêng hết hạn sau 5 phút. API không trả `publicId` thành trường riêng.
 
 **Phiên đăng nhập.** JWT có hạn 7 ngày. Mỗi request, backend đọc lại người dùng để tài khoản bị khóa mất quyền ngay. Ứng dụng di động lưu token bằng `expo-secure-store`, không dùng AsyncStorage vì AsyncStorage không mã hóa. Website lưu token trong `localStorage` để giữ phiên khi tải lại trang; gặp `401` thì xóa phiên và về trang đăng nhập.
@@ -1039,3 +1051,4 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 24/12/2026 | Làm rõ API đơn đặt lịch: thông tin khách kèm theo, bộ lọc ngày, lỗi gói ngừng bán, địa chỉ khi chụp tại studio |
 | 24/12/2026 | Làm rõ website: trang mở sau đăng nhập khi chưa có Tổng quan, cách lưu phiên, từ chối tài khoản khách |
 | 24/12/2026 | Làm rõ API duyệt đơn và lịch: vị trí trong ekip, dữ liệu kèm theo đơn, mã lỗi, điều kiện của ca nghỉ |
+| 24/12/2026 | Làm rõ album nháp: chỉ ekip và admin đánh dấu đã chụp, dữ liệu ảnh trả về, lỗi từng ảnh trong lô, thêm `photoVersion` và `format` |

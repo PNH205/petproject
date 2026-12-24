@@ -3,10 +3,11 @@ const User = require('../models/User');
 const Package = require('../models/Package');
 const Booking = require('../models/Booking');
 const CrewSchedule = require('../models/CrewSchedule');
+const Photo = require('../models/Photo');
 const BookingLog = require('../models/BookingLog');
 const Notification = require('../models/Notification');
 
-const MODELS = [User, Package, Booking, CrewSchedule, BookingLog, Notification];
+const MODELS = [User, Package, Booking, CrewSchedule, Photo, BookingLog, Notification];
 
 async function connectDb(uri) {
   await mongoose.connect(uri);

@@ -17,5 +17,9 @@ module.exports = {
     res.json({ data: await bookingService.reschedule(req.user, req.valid.params.id, req.valid.body) }),
   setEditor: async (req, res) =>
     res.json({ data: await bookingService.setEditor(req.user, req.valid.params.id, req.valid.body.editorId) }),
+  markShot: async (req, res) =>
+    res.json({ data: await bookingService.markShot(req.user, req.valid.params.id) }),
+  publishDraft: async (req, res) =>
+    res.json({ data: await bookingService.publishDraft(req.user, req.valid.params.id) }),
   logs: async (req, res) => res.json({ data: await bookingService.logs(req.user, req.valid.params.id) }),
 };

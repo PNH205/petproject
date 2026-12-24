@@ -52,5 +52,6 @@ Kiểm thử dùng cơ sở dữ liệu tạm, không đụng đến Atlas hay C
 - Đơn đặt lịch: tạo, xem, tìm, sửa, nhật ký
 - Duyệt, từ chối, hủy đơn; xếp ekip, đổi lịch, đổi người chỉnh ảnh
 - Lịch ekip, nhân viên rảnh, ca nghỉ
+- Album nháp: đánh dấu đã chụp, tải, xem, xóa ảnh, gửi album cho khách
 
-Chưa có: ảnh của đơn, thanh toán QR, bàn giao, thông báo, thống kê.
+Chưa có: chọn ảnh, album hoàn thiện, thanh toán QR, bàn giao, thông báo, thống kê.

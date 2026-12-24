@@ -12,4 +12,19 @@ export const BOOKING_STATUS = {
   cancelled: { label: 'Đã hủy', tone: 'gray' },
 };
 
+export const PACKAGE_CATEGORY = {
+  portrait: 'Chân dung',
+  wedding: 'Ảnh cưới',
+  family: 'Gia đình',
+  event: 'Sự kiện',
+  product: 'Sản phẩm',
+};
+
+export const POSITION_LABEL = {
+  photographer: 'Thợ chụp',
+  assistant: 'Trợ lý',
+  makeup: 'Trang điểm',
+  editor: 'Chỉnh ảnh',
+};
+
 export const ROLE_LABEL = { admin: 'Quản trị viên', staff: 'Nhân viên', customer: 'Khách hàng' };

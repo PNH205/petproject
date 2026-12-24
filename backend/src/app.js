@@ -7,6 +7,7 @@ const userRoutes = require('./routes/userRoutes');
 const packageRoutes = require('./routes/packageRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
+const photoRoutes = require('./routes/photoRoutes');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
 function createApp() {
@@ -21,6 +22,7 @@ function createApp() {
   app.use('/api/v1/packages', packageRoutes);
   app.use('/api/v1/bookings', bookingRoutes);
   app.use('/api/v1/schedules', scheduleRoutes);
+  app.use('/api/v1/photos', photoRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

@@ -4,6 +4,7 @@ const CrewSchedule = require('../models/CrewSchedule');
 const BookingLog = require('../models/BookingLog');
 const Notification = require('../models/Notification');
 const Package = require('../models/Package');
+const Photo = require('../models/Photo');
 const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
 const bookingCode = require('../utils/bookingCode');
@@ -321,6 +322,45 @@ async function setEditor(admin, id, editorId) {
   return get(admin, id);
 }
 
+async function markShot(actor, id) {
+  await getAccessibleBooking(actor, id);
+  await mongoose.connection.transaction(async (session) => {
+    // Đọc lại trong transaction vì giờ chụp và ekip có thể vừa được đổi.
+    const booking = await Booking.findById(id).session(session);
+    if (actor.role !== 'admin') {
+      const inCrew = await CrewSchedule.exists({ bookingId: id, staffId: actor._id }).session(session);
+      if (!inCrew) throw new ApiError(403, 'FORBIDDEN', 'Chỉ ekip của đơn được đánh dấu đã chụp');
+    }
+    if (booking.status !== 'confirmed') throw invalidStatus();
+    if (booking.startAt > new Date()) {
+      throw new ApiError(409, 'SHOOT_NOT_STARTED', `Buổi chụp bắt đầu lúc ${formatVn(booking.startAt)}`);
+    }
+    await transition({ booking, from: 'confirmed', to: 'shot', actor, action: 'mark_shot', session });
+  });
+  return get(actor, id);
+}
+
+async function publishDraft(actor, id) {
+  const booking = await getAccessibleBooking(actor, id);
+  await mongoose.connection.transaction(async (session) => {
+    // Đổi trạng thái trước rồi mới đếm, để ảnh đang thêm hoặc xóa song song không làm sai số lượng.
+    await transition({
+      booking, from: 'shot', to: 'selecting', actor, action: 'publish_draft', session,
+      notify: notices([booking.customerId], 'Album nháp đã sẵn sàng', `Mời bạn chọn ảnh cho đơn ${booking.code}`),
+    });
+    const required = booking.packageSnapshot.includedPhotos;
+    const uploaded = await Photo.countDocuments({ bookingId: booking._id }).session(session);
+    if (uploaded < required) {
+      const missing = required - uploaded;
+      throw new ApiError(
+        409, 'NOT_ENOUGH_PHOTOS', `Còn thiếu ${missing} ảnh so với số ảnh đi kèm gói`, { required, uploaded, missing }
+      );
+    }
+  });
+  return get(actor, id);
+}
+
 module.exports = {
-  create, list, get, update, logs, confirm, reject, cancel, reschedule, setEditor, getAccessibleBooking, transition,
+  create, list, get, update, logs, confirm, reject, cancel, reschedule, setEditor, markShot, publishDraft,
+  getAccessibleBooking, transition, invalidStatus,
 };

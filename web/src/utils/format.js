@@ -12,6 +12,14 @@ const EMPTY = '–';
 // 2500000 → 2.500.000đ
 export const formatMoney = (amount) => (amount == null ? EMPTY : `${numberFormat.format(amount)}đ`);
 
+// 90 → 1 giờ 30 phút
+export function formatDuration(minutes) {
+  if (minutes == null) return EMPTY;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours && `${hours} giờ`, rest && `${rest} phút`].filter(Boolean).join(' ') || '0 phút';
+}
+
 // Nhận thời điểm UTC, hoặc ngày YYYY-MM-DD như preferredDate. Trả dd/mm/yyyy theo giờ Việt Nam.
 export const formatDate = (value) => (value ? dateFormat.format(new Date(value)) : EMPTY);
 

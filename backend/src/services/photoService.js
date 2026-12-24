@@ -1,0 +1,136 @@
+const mongoose = require('mongoose');
+const Booking = require('../models/Booking');
+const Photo = require('../models/Photo');
+const storage = require('../config/storage');
+const ApiError = require('../utils/ApiError');
+const { paginate } = require('../utils/pagination');
+const { getAccessibleBooking, invalidStatus } = require('./bookingService');
+
+const PARALLEL_UPLOADS = 3; // Giới hạn RAM và số kết nối tới kho ảnh.
+const MAX_FILE_NAME = 255;
+const CUSTOMER_ALBUM_STATUSES = ['selecting', 'editing', 'reviewing', 'approved', 'delivered'];
+const CUSTOMER_FINAL_STATUSES = ['reviewing', 'approved', 'delivered'];
+
+const photoNotFound = () => new ApiError(404, 'NOT_FOUND', 'Không tìm thấy ảnh');
+
+const presentImage = ({ publicId, width, height, bytes, uploadedAt }) => ({
+  width, height, bytes, uploadedAt,
+  thumbUrl: storage.previewUrl(publicId, 'thumb'),
+  largeUrl: storage.previewUrl(publicId, 'large'),
+});
+
+// Mọi API trả ảnh đều đi qua hàm này: không có publicId, khách không thấy bản chỉnh đang làm dở.
+function present(photo, booking, user) {
+  const data = {
+    _id: photo._id,
+    bookingId: photo.bookingId,
+    fileName: photo.fileName,
+    draft: presentImage(photo.draft),
+    selected: photo.selected,
+    selectionNote: photo.selectionNote,
+    revision: { requested: photo.revision.requested, note: photo.revision.note },
+  };
+  if (user.role !== 'customer' || CUSTOMER_FINAL_STATUSES.includes(booking.status)) {
+    data.final = photo.final && { ...presentImage(photo.final), version: photo.final.version };
+  }
+  return data;
+}
+
+/**
+ * Sửa ảnh trong transaction, chỉ khi đơn vẫn đang ở `status`.
+ * Ghi vào đơn trước để xung đột với việc chuyển trạng thái đang chạy song song.
+ */
+function changePhotos(bookingId, status, fn) {
+  return mongoose.connection.transaction(async (session) => {
+    const { matchedCount } = await Booking.updateOne(
+      { _id: bookingId, status }, { $inc: { photoVersion: 1 } }, { session }
+    );
+    if (!matchedCount) throw invalidStatus();
+    return fn(session);
+  });
+}
+
+// Dọn file là việc phụ: lỗi ở đây không được làm hỏng thao tác chính.
+async function removeQuietly(publicId) {
+  try {
+    await storage.removePrivate(publicId);
+  } catch (err) {
+    console.warn('Không xóa được ảnh thừa:', publicId, err.message);
+  }
+}
+
+async function saveDraft(user, booking, { _id, fileName, file }) {
+  if (file.error) throw file.error;
+  const image = await storage.uploadPrivate(file.buffer);
+  try {
+    return await changePhotos(booking._id, 'shot', async (session) => {
+      const [photo] = await Photo.create(
+        [{
+          _id, fileName, bookingId: booking._id,
+          draft: { ...image, uploadedBy: user._id, uploadedAt: new Date() },
+        }],
+        { session }
+      );
+      return photo;
+    });
+  } catch (err) {
+    await removeQuietly(image.publicId);
+    throw err;
+  }
+}
+
+function describeFailure(fileName, err) {
+  if (err instanceof ApiError) return { fileName, code: err.code, message: err.message };
+  console.error(err);
+  return { fileName, code: 'INTERNAL_ERROR', message: 'Không lưu được ảnh, vui lòng thử lại' };
+}
+
+// Mỗi ảnh thành công hay lỗi độc lập với ảnh khác trong lô.
+async function uploadDrafts(user, bookingId, files) {
+  const booking = await getAccessibleBooking(user, bookingId);
+  if (booking.status !== 'shot') throw invalidStatus();
+
+  // Tạo _id trước theo thứ tự file, vì album sắp theo _id còn các ảnh tải lên song song.
+  const items = files.map((file) => ({
+    _id: new mongoose.Types.ObjectId(), fileName: file.originalname.slice(0, MAX_FILE_NAME), file,
+  }));
+  const photos = [];
+  const errors = [];
+  for (let i = 0; i < items.length; i += PARALLEL_UPLOADS) {
+    const group = items.slice(i, i + PARALLEL_UPLOADS);
+    const results = await Promise.allSettled(group.map((item) => saveDraft(user, booking, item)));
+    results.forEach((result, k) => {
+      if (result.status === 'fulfilled') photos.push(present(result.value, booking, user));
+      else errors.push(describeFailure(group[k].fileName, result.reason));
+    });
+  }
+  return { photos, errors };
+}
+
+async function list(user, bookingId, { selected, page, limit }) {
+  const booking = await getAccessibleBooking(user, bookingId);
+  if (user.role === 'customer' && !CUSTOMER_ALBUM_STATUSES.includes(booking.status)) {
+    throw new ApiError(404, 'NOT_FOUND', 'Album chưa sẵn sàng');
+  }
+  const filter = { bookingId: booking._id };
+  if (selected !== undefined) filter.selected = selected;
+  const { data, meta } = await paginate(Photo, filter, { page, limit }, { sort: { _id: 1 } });
+  return { data: data.map((photo) => present(photo, booking, user)), meta };
+}
+
+async function getAccessiblePhoto(user, id) {
+  const photo = await Photo.findById(id);
+  if (!photo) throw photoNotFound();
+  return { photo, booking: await getAccessibleBooking(user, photo.bookingId) };
+}
+
+async function remove(user, id) {
+  const { photo, booking } = await getAccessiblePhoto(user, id);
+  await changePhotos(booking._id, 'shot', async (session) => {
+    const { deletedCount } = await Photo.deleteOne({ _id: photo._id }, { session });
+    if (!deletedCount) throw photoNotFound();
+  });
+  await removeQuietly(photo.draft.publicId);
+}
+
+module.exports = { uploadDrafts, list, remove };
