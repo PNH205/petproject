@@ -25,5 +25,11 @@ module.exports = {
     res.json({ data: await bookingService.submitSelection(req.user, req.valid.params.id) }),
   reopenSelection: async (req, res) =>
     res.json({ data: await bookingService.reopenSelection(req.user, req.valid.params.id, req.valid.body.reason) }),
+  publishFinal: async (req, res) =>
+    res.json({ data: await bookingService.publishFinal(req.user, req.valid.params.id) }),
+  requestRevision: async (req, res) =>
+    res.json({ data: await bookingService.requestRevision(req.user, req.valid.params.id) }),
+  approve: async (req, res) =>
+    res.json({ data: await bookingService.approve(req.user, req.valid.params.id) }),
   logs: async (req, res) => res.json({ data: await bookingService.logs(req.user, req.valid.params.id) }),
 };

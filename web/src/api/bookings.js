@@ -19,6 +19,13 @@ export const useBooking = (id) =>
     queryFn: ({ signal }) => api.get(`/bookings/${id}`, { signal }),
   });
 
+// Lịch ekip. Dùng chung khóa với đơn vì duyệt, đổi lịch hay hủy đơn đều làm lịch thay đổi.
+export const useSchedules = (params) =>
+  useQuery({
+    queryKey: [...BOOKINGS_KEY, 'schedule', params],
+    queryFn: ({ signal }) => api.get('/schedules', { params, signal }),
+  });
+
 // startAt, endAt là Date; thiếu hoặc ngược thứ tự thì chưa hỏi backend.
 export function useAvailableStaff({ startAt, endAt, excludeBookingId }) {
   const enabled = Boolean(startAt && endAt && endAt > startAt);

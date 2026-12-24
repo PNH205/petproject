@@ -153,6 +153,30 @@ td .btn { min-height: 34px; padding: 5px 12px; white-space: nowrap; }
 .facts dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .crew { display: grid; gap: 14px; }
 
+/* Lịch tuần */
+.week-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.week-bar h2 { margin: 0 8px; }
+.week-bar .control { width: 220px; margin-left: auto; }
+.week { min-width: 734px; table-layout: fixed; }
+.week th, .week td { padding: 8px 3px; vertical-align: top; }
+.week thead th { padding-inline: 6px; }
+.week th:first-child {
+  position: sticky; left: 0; width: 112px; padding-left: 12px; white-space: normal; overflow-wrap: anywhere;
+  color: var(--ink); background: var(--surface);
+}
+.week td { border-left: 1px solid var(--line); }
+.week tbody tr:hover { background: none; }
+.week .is-today { background: #fdf7eb; }
+.week thead .is-today { color: var(--ink); box-shadow: inset 0 3px var(--amber); }
+.shift {
+  display: grid; padding: 5px; font-size: .8125rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere;
+  color: #194f80; background: #e0ecf8; border-radius: 4px;
+}
+.shift + .shift { margin-top: 4px; }
+a.shift:hover { background: #cbdff3; }
+.shift-off { color: #4b5654; background: #e6eae9; }
+.shift-time { font-weight: 600; letter-spacing: -.02em; }
+
 /* Việc của tôi */
 .work { display: grid; gap: 28px; }
 .work h2 { margin-bottom: 10px; }
@@ -219,6 +243,15 @@ td .btn { min-height: 34px; padding: 5px 12px; white-space: nowrap; }
   .sidebar nav a { white-space: nowrap; }
   .content { padding: 20px 16px; }
   .panels { grid-template-columns: minmax(0, 1fr); }
+  .week-bar .control { width: 100%; margin-left: 0; }
+  .week-bar h2 { order: -1; width: 100%; margin: 0; }
+  .week-own { min-width: 0; }
+  .week-own, .week-own tbody, .week-own tr, .week-own td { display: block; }
+  .week-own thead, .week-own th:first-child { display: none; }
+  .week-own td { padding: 12px; border-left: 0; }
+  .week-own td::before { content: attr(data-day); display: block; margin-bottom: 6px; font-weight: 600; }
+  .week-own td:empty::after { content: 'Không có ca'; color: var(--ink-soft); }
+  .week-own .shift { padding: 10px; font-size: .9375rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

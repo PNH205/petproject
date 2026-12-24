@@ -54,5 +54,6 @@ Kiểm thử dùng cơ sở dữ liệu tạm, không đụng đến Atlas hay C
 - Lịch ekip, nhân viên rảnh, ca nghỉ
 - Album nháp: đánh dấu đã chụp, tải, xem, xóa ảnh, gửi album cho khách
 - Chọn ảnh: chọn và ghi chú, gửi danh sách, tính phí vượt gói, mở lại chọn ảnh
+- Album hoàn thiện: nộp bản chỉnh, gửi album, yêu cầu sửa, xác nhận, tải ảnh bằng URL có hạn
 
-Chưa có: album hoàn thiện, thanh toán QR, bàn giao, thông báo, thống kê.
+Chưa có: thanh toán QR, bàn giao, thông báo, thống kê.

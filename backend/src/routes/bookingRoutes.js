@@ -28,6 +28,9 @@ router.post('/:id/mark-shot', studioOnly, validate({ params: idParams }), contro
 router.post('/:id/publish-draft', studioOnly, validate({ params: idParams }), controller.publishDraft);
 router.post('/:id/submit-selection', customerOnly, validate({ params: idParams }), controller.submitSelection);
 router.post('/:id/reopen-selection', adminOnly, withId(schemas.withReason), controller.reopenSelection);
+router.post('/:id/publish-final', studioOnly, validate({ params: idParams }), controller.publishFinal);
+router.post('/:id/request-revision', customerOnly, validate({ params: idParams }), controller.requestRevision);
+router.post('/:id/approve', customerOnly, validate({ params: idParams }), controller.approve);
 router.get('/:id/photos', validate({ params: idParams, query: listPhotos }), photoController.list);
 router.post('/:id/photos', studioOnly, imageBatch('photos', 10), validate({ params: idParams }), photoController.uploadDrafts);
 router.get('/:id/logs', validate({ params: idParams }), controller.logs);

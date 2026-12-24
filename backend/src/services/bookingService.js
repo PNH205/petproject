@@ -56,14 +56,14 @@ async function record({ booking, actor, action, from, to, note, notify = [] }, s
 
 /**
  * Chuyển trạng thái đơn, chỉ thành công khi đơn vẫn đang ở `from`.
- * `set`: các trường cập nhật kèm; `notify`: mảng `{ userId, title, body }`.
+ * `where`: điều kiện thêm cho đơn; `set`, `inc`: các trường cập nhật kèm; `notify`: mảng `{ userId, title, body }`.
  * Truyền `session` để gộp vào transaction đang mở.
  */
-function transition({ booking, from, to, actor, action, note, set = {}, notify, session }) {
+function transition({ booking, from, to, actor, action, note, where = {}, set = {}, inc = {}, notify, session }) {
   return inTransaction(session, async (tx) => {
     const updated = await Booking.findOneAndUpdate(
-      { _id: booking._id, status: from },
-      { $set: { ...set, status: to } },
+      { ...where, _id: booking._id, status: from },
+      { $set: { ...set, status: to }, $inc: inc },
       { returnDocument: 'after', runValidators: true, session: tx }
     );
     if (!updated) throw invalidStatus();
@@ -154,10 +154,38 @@ function summarizeSelection({ packageSnapshot: { includedPhotos, extraPhotoPrice
   return { selectedCount, includedPhotos, extraPhotoCount, extraAmount: extraPhotoCount * extraPhotoPrice };
 }
 
+// Ảnh được chọn nhưng chưa có bản chỉnh, hoặc khách yêu cầu sửa mà chưa nộp bản mới.
+const unfinishedPhotos = (bookingId) =>
+  ({ bookingId, selected: true, $or: [{ final: null }, { 'revision.requested': true }] });
+
+const flaggedPhotos = (bookingId) => ({ bookingId, selected: true, 'revision.requested': true });
+
+const revisionsLeft = ({ packageSnapshot, revisionCount }) =>
+  Math.max(0, packageSnapshot.maxRevisions - revisionCount);
+
+const noRevisionsLeft = () =>
+  new ApiError(409, 'NO_REVISIONS_LEFT', 'Đã dùng hết lượt yêu cầu sửa, vui lòng liên hệ studio');
+
+// Thợ chụp trong ekip xem được đơn nhưng không làm việc của người chỉnh ảnh.
+function assertCanEdit(user, booking) {
+  if (user.role === 'admin' || (user.role === 'staff' && user._id.equals(booking.editorId))) return;
+  throw new ApiError(403, 'FORBIDDEN', 'Chỉ người chỉnh ảnh của đơn được thực hiện thao tác này');
+}
+
 async function get(user, id) {
   const booking = await getAccessibleBooking(user, id);
   await booking.populate(RELATED);
-  return { ...booking.toJSON(), selection: summarizeSelection(booking, await countSelected(id)) };
+  const [selectedCount, unfinishedCount] = await Promise.all([
+    countSelected(id), Photo.countDocuments(unfinishedPhotos(id)),
+  ]);
+  return {
+    ...booking.toJSON(),
+    selection: summarizeSelection(booking, selectedCount),
+    review: {
+      editedCount: Math.max(0, selectedCount - unfinishedCount),
+      remainingRevisions: revisionsLeft(booking),
+    },
+  };
 }
 
 async function update(customer, id, input) {
@@ -410,8 +438,67 @@ async function reopenSelection(admin, id, reason) {
   return get(admin, id);
 }
 
+async function publishFinal(actor, id) {
+  await getAccessibleBooking(actor, id);
+  await mongoose.connection.transaction(async (session) => {
+    // Đọc lại trong transaction vì người chỉnh ảnh có thể vừa được đổi.
+    const booking = await Booking.findById(id).session(session);
+    assertCanEdit(actor, booking);
+    await transition({
+      booking, from: 'editing', to: 'reviewing', actor, action: 'publish_final', session,
+      notify: notices([booking.customerId], 'Album hoàn thiện đã sẵn sàng', `Mời bạn duyệt album của đơn ${booking.code}`),
+    });
+    const unfinished = await Photo.find(unfinishedPhotos(id)).sort({ _id: 1 }).select('fileName').session(session);
+    if (unfinished.length) {
+      throw new ApiError(
+        409, 'PHOTOS_NOT_READY', `Còn ${unfinished.length} ảnh thiếu bản chỉnh hoặc chưa sửa`,
+        unfinished.map((p) => ({ photoId: p._id, fileName: p.fileName }))
+      );
+    }
+  });
+  return get(actor, id);
+}
+
+async function requestRevision(customer, id) {
+  await getAccessibleBooking(customer, id);
+  await mongoose.connection.transaction(async (session) => {
+    const booking = await Booking.findById(id).session(session);
+    if (booking.status !== 'reviewing') throw invalidStatus();
+    if (!revisionsLeft(booking)) throw noRevisionsLeft();
+    const { maxRevisions } = booking.packageSnapshot;
+    await transition({
+      booking, from: 'reviewing', to: 'editing', actor: customer, action: 'request_revision', session,
+      note: `Lượt sửa ${booking.revisionCount + 1}/${maxRevisions}`,
+      where: { revisionCount: { $lt: maxRevisions } },
+      inc: { revisionCount: 1 },
+      notify: notices([booking.editorId], 'Khách yêu cầu sửa ảnh', `Đơn ${booking.code} có ảnh cần sửa lại`),
+    });
+    if (!(await Photo.exists(flaggedPhotos(id)).session(session))) {
+      throw new ApiError(409, 'NO_PHOTOS_FLAGGED', 'Cần đánh dấu ít nhất một ảnh cần sửa');
+    }
+  });
+  return get(customer, id);
+}
+
+async function approve(customer, id) {
+  const booking = await getAccessibleBooking(customer, id);
+  await mongoose.connection.transaction(async (session) => {
+    await transition({
+      booking, from: 'reviewing', to: 'approved', actor: customer, action: 'approve', session,
+      set: { approvedAt: new Date() },
+      notify: notices(
+        await activeAdminIds(session), 'Khách đã xác nhận album', `Đơn ${booking.code} chờ thanh toán và bàn giao`
+      ),
+    });
+    if (await Photo.exists(flaggedPhotos(id)).session(session)) {
+      throw new ApiError(409, 'PHOTOS_FLAGGED', 'Còn ảnh đánh dấu cần sửa, hãy bỏ đánh dấu hoặc gửi yêu cầu sửa');
+    }
+  });
+  return get(customer, id);
+}
+
 module.exports = {
   create, list, get, update, logs, confirm, reject, cancel, reschedule, setEditor, markShot, publishDraft,
-  submitSelection, reopenSelection,
-  getAccessibleBooking, transition, invalidStatus,
+  submitSelection, reopenSelection, publishFinal, requestRevision, approve,
+  getAccessibleBooking, transition, invalidStatus, assertCanEdit, revisionsLeft, noRevisionsLeft,
 };

@@ -671,6 +671,9 @@ Chi tiết của các API trên:
 - Gửi album nháp khi chưa đủ ảnh trả `409 NOT_ENOUGH_PHOTOS`, `details` gồm `required, uploaded, missing`.
 - `GET /bookings/:id` và các API chuyển trạng thái trả thêm `selection` gồm `selectedCount, includedPhotos, extraPhotoCount, extraAmount`, tính theo số ảnh đang được chọn. Khi `selecting` đây là phí tạm tính; `extraPhotoCount` và `totalAmount` của đơn chỉ đổi khi khách gửi danh sách.
 - Gửi danh sách khi chưa chọn ảnh nào trả `409 NO_PHOTOS_SELECTED`. Mở lại chọn ảnh khi đã có bản chỉnh trả `409 FINAL_PHOTOS_EXIST`; mở lại thành công thì báo cho khách và người chỉnh ảnh.
+- Các API này cũng trả `review` gồm `editedCount` (số ảnh được chọn đã có bản chỉnh và không chờ sửa) và `remainingRevisions` (số lượt sửa còn lại).
+- Gửi album hoàn thiện khi còn ảnh chưa xong trả `409 PHOTOS_NOT_READY`, `details` là mảng `{ photoId, fileName }`.
+- Gửi yêu cầu sửa khi hết lượt trả `409 NO_REVISIONS_LEFT`, khi chưa đánh dấu ảnh nào trả `409 NO_PHOTOS_FLAGGED`. Xác nhận khi còn ảnh đánh dấu trả `409 PHOTOS_FLAGGED`.
 - Khi đơn bị hủy, ca làm bị xóa nên ekip không còn mở được đơn; người chỉnh ảnh vẫn xem được.
 - `q` tìm theo mã đơn, tên hoặc số điện thoại khách. `from`, `to` có dạng `YYYY-MM-DD`, tính trọn ngày theo giờ Việt Nam và lọc theo `startAt`, nên đơn chưa duyệt không xuất hiện khi dùng hai tham số này.
 - Đặt gói đã ngừng bán hoặc không tồn tại trả `409 PACKAGE_UNAVAILABLE`.
@@ -696,6 +699,9 @@ Chi tiết của các API trên:
 - Danh sách mặc định 30 ảnh mỗi trang, theo thứ tự tải lên. Khách gọi trước `selecting` nhận `404`.
 - Tải ảnh nháp trả `201` với `{ photos, errors }`; mỗi phần tử của `errors` gồm `fileName, code, message`. Từng ảnh sai định dạng, quá 10 MB hoặc lỗi kho nằm trong `errors`, kể cả khi mọi ảnh đều lỗi. Quá 10 file, không có file nào, hoặc có file trên 50 MB thì cả lô bị từ chối.
 - Khi chọn ảnh, `note` tối đa 500 ký tự; không gửi `note` thì giữ ghi chú cũ, gửi chuỗi rỗng hoặc bỏ chọn thì xóa ghi chú.
+- Nộp bản chỉnh hoặc đánh dấu cần sửa cho ảnh khách không chọn trả `409 PHOTO_NOT_SELECTED`. Nộp bản mới sẽ tăng `version`, xóa dấu cần sửa và xóa file bản cũ.
+- Đánh dấu cần sửa phải kèm `note` (tối đa 500 ký tự); bỏ đánh dấu thì xóa `note`. Hết lượt sửa thì không đánh dấu được, trả `409 NO_REVISIONS_LEFT`.
+- Tải ảnh trả `{ url }`. Không đủ quyền trả `403`, gồm thợ chụp không phải người chỉnh ảnh và khách khi đơn chưa `delivered`; ảnh chưa có bản chỉnh trả `404`.
 
 Bản chỉnh đang làm dở không được trả cho khách: trường `final` chỉ xuất hiện trong phản hồi cho khách khi đơn ở `reviewing`, `approved` hoặc `delivered`.
 
@@ -779,6 +785,8 @@ Trang Tổng quan thuộc P2. Khi chưa có, `/` chuyển admin đến `/booking
 Xếp lịch trên website: giờ bắt đầu gợi ý theo buổi khách muốn (sáng 08:00, chiều 14:00, tối 18:00), giờ kết thúc cộng thêm thời lượng gói; admin sửa được cả hai. Mỗi vị trí trong ekip chọn được nhiều người. Người chỉnh ảnh không cần rảnh trong giờ chụp.
 
 Trang Việc của tôi chia ba nhóm: Sắp chụp (`confirmed`, người trong ekip), Cần tải ảnh (`shot`, mọi người được phân công), Cần chỉnh (`editing`, người chỉnh ảnh).
+
+Lịch ekip: admin thấy mọi nhân viên đang hoạt động, kể cả người không có ca, để biết ai rảnh; nhân viên đã khóa chỉ hiện khi còn ca trong tuần. Tuần và nhân viên đang lọc nằm trên URL. Phần đăng ký nghỉ (W10) thuộc P2.
 
 ```mermaid
 flowchart LR
@@ -1061,3 +1069,5 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 24/12/2026 | Làm rõ album nháp: chỉ ekip và admin đánh dấu đã chụp, dữ liệu ảnh trả về, lỗi từng ảnh trong lô, thêm `photoVersion` và `format` |
 | 24/12/2026 | Làm rõ chọn ảnh: `selection` trong chi tiết đơn, cách lưu ghi chú, mã lỗi khi gửi và mở lại danh sách |
 | 24/12/2026 | Làm rõ website: gợi ý giờ khi xếp lịch, các nhóm trong Việc của tôi |
+| 24/12/2026 | Làm rõ album hoàn thiện: `review` trong chi tiết đơn, mã lỗi khi gửi, sửa và xác nhận, quyền tải ảnh |
+| 24/12/2026 | Làm rõ website: các hàng hiển thị trong lịch ekip |
