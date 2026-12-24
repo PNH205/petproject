@@ -984,6 +984,8 @@ Luồng xử lý trong backend: `route → xác thực → phân quyền → ki�
 
 **Ảnh và trạng thái đơn.** Tải một lô ảnh mất nhiều giây, trong lúc đó đơn có thể đã đổi trạng thái. Mỗi lần thêm, xóa hoặc sửa ảnh, backend mở transaction và tăng `photoVersion` của đơn với điều kiện đơn còn đúng trạng thái, rồi mới ghi ảnh. Khi gửi album, backend đổi trạng thái trước rồi mới đếm ảnh. Hai thao tác song song vì vậy xung đột trên cùng một đơn và không tạo album thiếu ảnh.
 
+**Địa chỉ IP sau proxy.** Khi triển khai, API đứng sau proxy của nhà cung cấp. Biến `TRUST_PROXY` là số lớp proxy: quá thấp thì mọi người bị tính chung một IP khi giới hạn đăng nhập, quá cao thì khách giả mạo được IP. `GET /health` trả lại `ip` mà API nhìn thấy của chính người gọi để đo giá trị này.
+
 **Bảo vệ ảnh.** Ảnh khách được lưu ở chế độ cần chữ ký. Backend kiểm tra quyền rồi mới tạo URL. Bản xem trước có kích thước giới hạn và dấu mờ. Chữ ký gắn với phép biến đổi nên không thể sửa URL để bỏ dấu mờ, nhưng URL xem trước không tự hết hạn: ai có được URL vẫn xem được bản có dấu mờ. Bản đầy đủ chỉ tải được qua URL riêng hết hạn sau 5 phút. API không trả `publicId` thành trường riêng.
 
 **Phiên đăng nhập.** JWT có hạn 7 ngày. Mỗi request, backend đọc lại người dùng để tài khoản bị khóa mất quyền ngay. Ứng dụng di động lưu token bằng `expo-secure-store`, không dùng AsyncStorage vì AsyncStorage không mã hóa. Website lưu token trong `localStorage` để giữ phiên khi tải lại trang; gặp `401` thì xóa phiên và về trang đăng nhập.
@@ -1092,3 +1094,4 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 24/12/2026 | Làm rõ thanh toán: `payment` trong chi tiết đơn, nội dung chuyển khoản bỏ dấu gạch, mã QR dạng SVG, trả dư và hoàn tiền |
 | 24/12/2026 | Tải ảnh nháp nhận thêm `photoIds` để gửi lại không tạo ảnh trùng; làm rõ tab Ảnh trên website |
 | 24/12/2026 | Danh sách đơn trả thêm `payment`; làm rõ nhãn "Chưa cọc", "Chờ đối soát" trên website |
+| 25/12/2026 | Chuẩn bị triển khai backend: `TRUST_PROXY`, dừng êm, `GET /health` trả IP của người gọi |

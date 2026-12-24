@@ -55,6 +55,26 @@ node scripts/check-storage.js
 
 Script tải một ảnh lên thư mục `photo-studio/storage-check`, kiểm tra dấu mờ, chữ ký, hạn tải, rồi xóa đúng ảnh đó. Thêm đường dẫn file ở cuối lệnh để lưu ảnh xem trước.
 
+## Triển khai
+
+Cấu hình cho [Render](https://render.com) nằm ở `render.yaml` tại thư mục gốc của repository. Gói miễn phí tạm ngủ sau 15 phút không có truy cập và mất khoảng một phút để chạy lại: **mở `/api/v1/health` vài phút trước khi trình diễn**.
+
+1. **Tạo file `backend/.env.production`** (git đã bỏ qua) gồm hai dòng, không dùng lại mật khẩu của máy phát triển:
+   - `MONGODB_URI`: như trong `.env`, nhưng đổi tên cơ sở dữ liệu thành `photo-studio-prod` để tách khỏi dữ liệu thử.
+   - `SEED_PASSWORD`: mật khẩu mới, ít nhất 8 ký tự.
+2. **Tạo dữ liệu mẫu:** `node --env-file=.env.production scripts/seed.js`
+3. **Đẩy mã nguồn lên GitHub.** Trên Render chọn New, Blueprint, rồi chọn repository này.
+4. **Điền các biến Render hỏi:**
+   - `MONGODB_URI`: giống `.env.production`
+   - `CLOUDINARY_URL`, `BANK_ID`, `BANK_ACCOUNT_NO`, `BANK_ACCOUNT_NAME`
+   - `CORS_ORIGINS`: `http://localhost:5173`; thêm địa chỉ website sau khi triển khai website
+
+   `JWT_SECRET` do Render tự tạo.
+5. **Cho phép Render vào Atlas:** trong trang dịch vụ trên Render, mở Connect, Outbound và sao chép các dải IP; thêm từng dải vào Network Access của Atlas. Sau đó chọn Manual Deploy nếu lần đầu chưa kết nối được.
+6. **Kiểm tra:** `node --env-file=.env.production scripts/check-deploy.js https://<địa-chỉ>.onrender.com`
+
+Nếu script báo tăng hoặc giảm `TRUST_PROXY`, sửa giá trị trong `render.yaml`, đẩy lên và chạy lại đến khi cả hai kiểm tra về IP đều đạt.
+
 ## Đã có
 
 - Đăng ký, đăng nhập, hồ sơ, đổi mật khẩu

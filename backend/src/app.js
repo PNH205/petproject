@@ -13,11 +13,12 @@ const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
 function createApp() {
   const app = express();
+  app.set('trust proxy', env.trustProxy); // Sai số này thì giới hạn đăng nhập đếm nhầm IP.
   app.use(helmet());
   app.use(cors({ origin: env.corsOrigins }));
   app.use(express.json({ limit: '100kb' }));
 
-  app.get('/api/v1/health', (_req, res) => res.json({ data: { status: 'ok' } }));
+  app.get('/api/v1/health', (req, res) => res.json({ data: { status: 'ok', ip: req.ip } }));
   app.use('/api/v1/auth', authRoutes());
   app.use('/api/v1/users', userRoutes);
   app.use('/api/v1/packages', packageRoutes);

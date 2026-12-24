@@ -15,6 +15,12 @@ module.exports = {
   get corsOrigins() {
     return (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
   },
+  // Số lớp proxy đứng trước ứng dụng; 0 khi client kết nối thẳng.
+  get trustProxy() {
+    const value = Number(process.env.TRUST_PROXY || 0);
+    if (!Number.isInteger(value) || value < 0) throw new Error('TRUST_PROXY phải là số nguyên không âm');
+    return value;
+  },
   // Tài khoản nhận tiền; `null` nếu chưa điền đủ.
   get bank() {
     const { BANK_ID: id, BANK_ACCOUNT_NO: accountNo, BANK_ACCOUNT_NAME: accountName } = process.env;

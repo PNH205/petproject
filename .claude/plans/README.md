@@ -44,7 +44,7 @@ Kế hoạch có ba tầng: file này (toàn dự án) → `PLAN.md` của từn
 | 3.6 | [Duyệt album](phase-3-mobile/3.6-album-review.md) | 3.5, 1.5 | P1 | todo | |
 | 3.7 | [Tải ảnh bàn giao](phase-3-mobile/3.7-download.md) | 3.6, 1.6 | P1 | todo | |
 | 3.8 | [Thông báo và hồ sơ](phase-3-mobile/3.8-notifications-profile.md) | 3.7, 1.8 | P2 | todo | |
-| 4.1 | [Triển khai backend](phase-4-release/4.1-deploy-backend.md) | 1.7 | P1 | todo | |
+| 4.1 | [Triển khai backend](phase-4-release/4.1-deploy-backend.md) | 1.7 | P1 | blocked | Đã chuẩn bị cấu hình cho Render, 112 ca kiểm thử đạt; chờ người dùng tạo tài khoản và triển khai |
 | 4.2 | [Triển khai website](phase-4-release/4.2-deploy-website.md) | 4.1, 2.6 | P1 | todo | |
 | 4.3 | [Tạo APK](phase-4-release/4.3-build-apk.md) | 4.1, 3.1 | P1 | todo | Cần tài khoản Expo |
 | 4.4 | [Chạy trọn luồng và sửa lỗi](phase-4-release/4.4-integration.md) | 4.2, 4.3, 3.7 | P1 | todo | |
