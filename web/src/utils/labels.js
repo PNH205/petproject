@@ -12,6 +12,17 @@ export const BOOKING_STATUS = {
   cancelled: { label: 'Đã hủy', tone: 'gray' },
 };
 
+export const PAYMENT_STATUS = {
+  pending: { label: 'Chờ đối soát', tone: 'amber' },
+  confirmed: { label: 'Đã nhận', tone: 'green' },
+  rejected: { label: 'Đã từ chối', tone: 'gray' },
+  voided: { label: 'Đã hủy', tone: 'gray' },
+};
+
+export const PAYMENT_TYPE = { deposit: 'Tiền cọc', payment: 'Thanh toán', refund: 'Hoàn tiền' };
+
+export const PAYMENT_METHOD = { cash: 'Tiền mặt', bank_transfer: 'Chuyển khoản' };
+
 export const PACKAGE_CATEGORY = {
   portrait: 'Chân dung',
   wedding: 'Ảnh cưới',

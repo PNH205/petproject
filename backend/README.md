@@ -45,6 +45,16 @@ npm test
 
 Kiểm thử dùng cơ sở dữ liệu tạm, không đụng đến Atlas hay Cloudinary.
 
+Mỗi file kiểm thử mở một MongoDB tạm, chiếm khoảng 300 MB trong thư mục tạm của Windows. Gặp lỗi `fassert` thì kiểm tra dung lượng ổ đĩa trước.
+
+Thử việc bảo vệ ảnh với Cloudinary thật (cần `CLOUDINARY_URL` trong `.env`):
+
+```bash
+node scripts/check-storage.js
+```
+
+Script tải một ảnh lên thư mục `photo-studio/storage-check`, kiểm tra dấu mờ, chữ ký, hạn tải, rồi xóa đúng ảnh đó. Thêm đường dẫn file ở cuối lệnh để lưu ảnh xem trước.
+
 ## Đã có
 
 - Đăng ký, đăng nhập, hồ sơ, đổi mật khẩu

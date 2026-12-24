@@ -34,8 +34,8 @@ async function uploadPublic(buffer, folder) {
 }
 
 // Ảnh của khách: chỉ xem được qua URL có chữ ký do backend tạo.
-async function uploadPrivate(buffer) {
-  const result = await upload(buffer, { ...PRIVATE, public_id: `${PHOTO_FOLDER}/${crypto.randomUUID()}` });
+async function uploadPrivate(buffer, folder = PHOTO_FOLDER) {
+  const result = await upload(buffer, { ...PRIVATE, public_id: `${folder}/${crypto.randomUUID()}` });
   return {
     publicId: result.public_id, format: result.format,
     width: result.width, height: result.height, bytes: result.bytes,

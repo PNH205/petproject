@@ -116,7 +116,7 @@ tbody tr:hover { background: var(--paper); }
 .align-right { text-align: right; }
 
 td .btn { min-height: 34px; padding: 5px 12px; white-space: nowrap; }
-.row-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .cell-title { font-weight: 600; overflow-wrap: anywhere; }
 .cell-note { font-size: .875rem; color: var(--ink-soft); }
 .nowrap { white-space: nowrap; }
@@ -191,6 +191,14 @@ progress { width: 120px; height: 8px; accent-color: #1b5e34; }
 .photo-info { display: grid; align-content: start; gap: 10px; overflow-wrap: anywhere; }
 .photo-actions, .upload-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
+/* Thanh toán */
+.payments { display: grid; gap: 16px; }
+.totals { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0; }
+.totals dt { color: var(--ink-soft); }
+.totals dd { margin: 0; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.totals .is-due { color: var(--danger); }
+.panel-pending { background: #fcf0d9; border-color: var(--amber); }
+
 /* Lịch tuần */
 .week-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
 .week-bar h2 { margin: 0 8px; }
@@ -235,7 +243,10 @@ a.shift:hover { background: #cbdff3; }
 .badge-blue { background: #e0ecf8; color: #194f80; }
 .badge-violet { background: #ede6f8; color: #573391; }
 .badge-green { background: #def1e4; color: #1b5e34; }
+.badge-red { background: #fbe9e7; color: #8c1d17; }
 .badge-gray { background: #e6eae9; color: #4b5654; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* Hộp thoại */
 .dialog {

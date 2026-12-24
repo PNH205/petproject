@@ -244,6 +244,34 @@ test('trả dư sau khi mở lại chọn ảnh: vẫn bàn giao được, hoàn
   assert.deepEqual([(await summary()).remaining, (await summary()).overpaid], [0, 0]);
 });
 
+test('danh sách đơn kèm tổng hợp tiền giống trang chi tiết, chỉ dùng một truy vấn, nhân viên không thấy', async () => {
+  const list = (auth) => ctx.api.get('/api/v1/bookings').set(auth);
+  ok(await claim());
+  const claimed = id;
+  await makeBooking();
+  ok(await add('deposit', DEPOSIT));
+  const paid = id;
+  await makeBooking();
+  const unpaid = id;
+
+  const find = mock.method(Payment, 'find');
+  const data = ok(await list(admin.auth));
+  assert.equal(find.mock.callCount(), 1);
+  find.mock.restore();
+  const byId = Object.fromEntries(data.map((b) => [b._id, b.payment]));
+  assert.equal(byId[claimed].hasPending, true);
+  assert.deepEqual([byId[paid].paid, byId[paid].due], [DEPOSIT, null]);
+  assert.deepEqual(byId[unpaid].due, { type: 'deposit', amount: DEPOSIT });
+  for (const bookingId of [claimed, paid, unpaid]) {
+    const detail = ok(await ctx.api.get(`/api/v1/bookings/${bookingId}`).set(admin.auth));
+    assert.deepEqual(byId[bookingId], detail.payment);
+  }
+  assert.equal(ok(await list(customer.auth)).every((b) => b.payment), true);
+  const staffView = ok(await list(editor.auth));
+  assert.equal(staffView.length, 3);
+  assert.equal(staffView.some((b) => 'payment' in b), false);
+});
+
 test('số tiền phải là số nguyên dương', async () => {
   for (const amount of [0, -1, 1.5, '', 1e13]) {
     assertError(await add('deposit', amount), 400, 'VALIDATION_ERROR');

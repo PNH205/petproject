@@ -26,6 +26,13 @@ export const useSchedules = (params) =>
     queryFn: ({ signal }) => api.get('/schedules', { params, signal }),
   });
 
+// Các khoản tiền và tổng hợp của một đơn, chỉ admin gọi được từ website.
+export const usePayments = (bookingId) =>
+  useQuery({
+    queryKey: [...BOOKINGS_KEY, 'payments', bookingId],
+    queryFn: ({ signal }) => api.get(`/bookings/${bookingId}/payments`, { signal }),
+  });
+
 // startAt, endAt là Date; thiếu hoặc ngược thứ tự thì chưa hỏi backend.
 export function useAvailableStaff({ startAt, endAt, excludeBookingId }) {
   const enabled = Boolean(startAt && endAt && endAt > startAt);
@@ -47,7 +54,7 @@ export const useEditors = () =>
 
 /**
  * Thao tác trên một đơn. Xong thì tải lại đơn từ backend rồi mới báo thành công và gọi onDone.
- * Đơn đã bị người khác đổi trạng thái thì cũng báo, tải lại và gọi onDone.
+ * Gặp 409 thì số liệu đang hiển thị đã cũ nên cũng tải lại; nếu do trạng thái đã đổi thì báo và gọi onDone.
  */
 export function useBookingAction({ mutationFn, success, onDone }) {
   const queryClient = useQueryClient();
@@ -66,9 +73,10 @@ export function useBookingAction({ mutationFn, success, onDone }) {
       onDone?.();
     },
     onError: async (error) => {
-      if (error.code === 'SCHEDULE_CONFLICT') queryClient.invalidateQueries({ queryKey: AVAILABLE_KEY });
+      if (error.status !== 409) return;
+      const reloaded = reload();
       if (error.code !== 'INVALID_STATUS') return;
-      await reload();
+      await reloaded;
       toast(error.message, 'error');
       onDone?.();
     },

@@ -5,7 +5,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import ErrorNotice from '../components/ErrorNotice';
 import Field from '../components/Field';
 import FormDialog from '../components/FormDialog';
-import { formatDateTime } from '../utils/format';
+import { formatDateTime, formatMoney } from '../utils/format';
 import ScheduleFields, { EditorField, useScheduleForm } from './ScheduleFields';
 
 const REASON_ACTIONS = {
@@ -37,6 +37,13 @@ const STEP_ACTIONS = {
     title: 'Gửi album hoàn thiện?', confirmLabel: 'Gửi album', success: 'Đã gửi album hoàn thiện của đơn',
     describe: () => 'Khách sẽ duyệt album. Chỉ thay được bản chỉnh nếu khách yêu cầu sửa.',
   },
+  deliver: {
+    title: 'Bàn giao album?', confirmLabel: 'Bàn giao', success: 'Đã bàn giao đơn',
+    describe: ({ code, payment }) =>
+      `Đơn ${code} đã thu ${formatMoney(payment.paid)} trên tổng ${formatMoney(payment.total)}${
+        payment.overpaid ? `, khách trả dư ${formatMoney(payment.overpaid)}` : ''
+      }. Khách tải được ảnh chất lượng cao ngay. Sau bước này không ghi thu hay hủy khoản tiền được nữa.`,
+  },
 };
 
 export function StepDialog({ booking, action, onClose }) {
@@ -54,23 +61,31 @@ export function StepDialog({ booking, action, onClose }) {
   );
 }
 
-// action: khóa của REASON_ACTIONS, trùng với đường dẫn API.
-export function ReasonDialog({ booking, action, onClose }) {
-  const { title, description, confirmLabel, success } = REASON_ACTIONS[action];
+// Thao tác bắt buộc có lý do, gửi POST đến path.
+export function ReasonDialog({ title, description, confirmLabel, success, path, onClose }) {
   const [reason, setReason] = useState('');
   const close = useBookingAction({
-    mutationFn: () => api.post(`/bookings/${booking._id}/${action}`, { reason }),
-    success: `${success} ${booking.code}`,
+    mutationFn: () => api.post(path, { reason }),
+    success,
     onDone: onClose,
   });
   const fieldErrors = close.error?.fieldErrors ?? {};
   return (
-    <FormDialog title={`${title} ${booking.code}?`} confirmLabel={confirmLabel} danger wide={false} error={close.error}
+    <FormDialog title={title} confirmLabel={confirmLabel} danger wide={false} error={close.error}
       fieldErrors={fieldErrors} loading={close.isPending} onConfirm={() => close.mutate()} onClose={onClose}>
       <p>{description}</p>
       <Field label="Lý do" as="textarea" name="reason" maxLength={500} value={reason} error={fieldErrors.reason}
         onChange={(event) => setReason(event.target.value)} />
     </FormDialog>
+  );
+}
+
+// action: khóa của REASON_ACTIONS, trùng với đường dẫn API.
+export function BookingReasonDialog({ booking, action, onClose }) {
+  const { title, success, ...rest } = REASON_ACTIONS[action];
+  return (
+    <ReasonDialog {...rest} title={`${title} ${booking.code}?`} success={`${success} ${booking.code}`}
+      path={`/bookings/${booking._id}/${action}`} onClose={onClose} />
   );
 }
 

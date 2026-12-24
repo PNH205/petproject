@@ -5,14 +5,15 @@ import { usePhotoUploads } from '../api/photos';
 import { useAuth } from '../auth/AuthProvider';
 import Button from '../components/Button';
 import LeaveGuard from '../components/LeaveGuard';
-import { EmptyState, QueryState } from '../components/States';
-import StatusBadge from '../components/StatusBadge';
+import { QueryState } from '../components/States';
+import StatusBadge, { PaymentBadge } from '../components/StatusBadge';
 import { formatMoney } from '../utils/format';
-import { ChangeEditorDialog, ReasonDialog, RescheduleDialog, StepDialog } from './BookingDialogs';
+import { BookingReasonDialog, ChangeEditorDialog, RescheduleDialog, StepDialog } from './BookingDialogs';
 import BookingInfoTab from './BookingInfoTab';
+import BookingPaymentsTab from './BookingPaymentsTab';
 import BookingPhotosTab from './BookingPhotosTab';
 
-// Tab Thanh toán làm ở task 2.6, Nhật ký ở 2.7.
+// Tab Nhật ký làm ở task 2.7.
 const TABS = [
   { key: 'info', label: 'Thông tin', roles: ['admin', 'staff'] },
   { key: 'photos', label: 'Ảnh', roles: ['admin', 'staff'] },
@@ -20,7 +21,7 @@ const TABS = [
 ];
 const CANCELLABLE = ['pending', 'confirmed'];
 const REASON_DIALOGS = ['reject', 'cancel', 'reopen-selection'];
-const STEP_DIALOGS = ['mark-shot', 'publish-draft', 'publish-final'];
+const STEP_DIALOGS = ['mark-shot', 'publish-draft', 'publish-final', 'deliver'];
 
 function BookingDetail({ booking }) {
   const { user } = useAuth();
@@ -42,6 +43,7 @@ function BookingDetail({ booking }) {
           <div className="booking-title">
             <h1>{booking.code}</h1>
             <StatusBadge status={booking.status} />
+            <PaymentBadge payment={booking.payment} />
           </div>
           <p>{customer.fullName}, <a href={`tel:${customer.phone}`}>{customer.phone}</a>, <a href={`mailto:${customer.email}`}>{customer.email}</a></p>
           <p>Gói {booking.packageSnapshot.name}, tổng tiền {formatMoney(booking.totalAmount)}</p>
@@ -51,6 +53,12 @@ function BookingDetail({ booking }) {
             <Button variant="secondary" onClick={() => setDialog('cancel')}>Hủy đơn</Button>
           )}
           {canMarkShot && <Button onClick={() => setDialog('mark-shot')}>Đã chụp xong</Button>}
+          {isAdmin && booking.status === 'approved' && (
+            <>
+              {booking.payment.remaining > 0 && <span>Còn thiếu {formatMoney(booking.payment.remaining)}</span>}
+              <Button disabled={booking.payment.remaining > 0} onClick={() => setDialog('deliver')}>Bàn giao</Button>
+            </>
+          )}
         </div>
       </header>
       {booking.closeReason && <p className="notice">Lý do: {booking.closeReason}</p>}
@@ -61,12 +69,12 @@ function BookingDetail({ booking }) {
       </nav>
       {tab.key === 'info' && <BookingInfoTab booking={booking} onOpenDialog={setDialog} />}
       {tab.key === 'photos' && <BookingPhotosTab booking={booking} uploads={uploads} onOpenDialog={setDialog} />}
-      {tab.key === 'payments' && <EmptyState title="Phần này đang được xây dựng" />}
+      {tab.key === 'payments' && <BookingPaymentsTab booking={booking} />}
       <LeaveGuard active={uploads.busy} title="Rời trang khi đang tải ảnh?">
         <p>Các ảnh chưa tải xong sẽ bị hủy. Ảnh đã tải xong vẫn được giữ.</p>
       </LeaveGuard>
       {STEP_DIALOGS.includes(dialog) && <StepDialog booking={booking} action={dialog} onClose={closeDialog} />}
-      {REASON_DIALOGS.includes(dialog) && <ReasonDialog booking={booking} action={dialog} onClose={closeDialog} />}
+      {REASON_DIALOGS.includes(dialog) && <BookingReasonDialog booking={booking} action={dialog} onClose={closeDialog} />}
       {dialog === 'reschedule' && <RescheduleDialog booking={booking} onClose={closeDialog} />}
       {dialog === 'editor' && <ChangeEditorDialog booking={booking} onClose={closeDialog} />}
     </>

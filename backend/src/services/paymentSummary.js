@@ -19,12 +19,10 @@ function amountDue(booking, { paid, remaining, hasPending }) {
 }
 
 /**
- * Nơi duy nhất tính tiền của đơn (BR-07).
+ * Nơi duy nhất tính tiền của đơn (BR-07). `payments`: các khoản `confirmed` và `pending` của đơn.
  * `overpaid` lớn hơn 0 khi khách trả dư, ví dụ admin mở lại chọn ảnh sau khi khách đã trả đủ.
  */
-async function summarizePayments(booking, session = null) {
-  const payments = await Payment.find({ bookingId: booking._id, status: { $in: ['confirmed', 'pending'] } })
-    .session(session);
+function summarize(booking, payments) {
   const paid = payments
     .filter((p) => p.status === 'confirmed')
     .reduce((sum, p) => sum + (p.type === 'refund' ? -p.amount : p.amount), 0);
@@ -38,4 +36,17 @@ async function summarizePayments(booking, session = null) {
   return { ...totals, due: amountDue(booking, totals) };
 }
 
-module.exports = { summarizePayments };
+const COUNTED = { status: { $in: ['confirmed', 'pending'] } };
+
+async function summarizePayments(booking, session = null) {
+  return summarize(booking, await Payment.find({ ...COUNTED, bookingId: booking._id }).session(session));
+}
+
+// Một truy vấn cho cả danh sách đơn; trả các bản tổng hợp theo đúng thứ tự của `bookings`.
+async function summarizeManyPayments(bookings) {
+  const payments = await Payment.find({ ...COUNTED, bookingId: { $in: bookings.map((b) => b._id) } });
+  const byBooking = Map.groupBy(payments, (p) => String(p.bookingId));
+  return bookings.map((booking) => summarize(booking, byBooking.get(booking.id) ?? []));
+}
+
+module.exports = { summarizePayments, summarizeManyPayments };

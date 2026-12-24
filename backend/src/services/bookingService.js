@@ -12,7 +12,7 @@ const escapeRegex = require('../utils/escapeRegex');
 const { paginate } = require('../utils/pagination');
 const { formatVn, toVnDate, startOfVnDay, endOfVnDay } = require('../utils/time');
 const { formatVnd } = require('../utils/money');
-const { summarizePayments } = require('./paymentSummary');
+const { summarizePayments, summarizeManyPayments } = require('./paymentSummary');
 const { assertFutureRange, assertStaff, reserve } = require('./scheduleService');
 
 const MAX_CODE_ATTEMPTS = 5;
@@ -144,7 +144,10 @@ async function list(user, { status, q, from, to, page, limit }) {
     });
     conditions.push({ $or: [{ code: pattern }, { customerId: { $in: customerIds } }] });
   }
-  return paginate(Booking, { $and: conditions }, { page, limit }, { populate: RELATED });
+  const { data, meta } = await paginate(Booking, { $and: conditions }, { page, limit }, { populate: RELATED });
+  if (user.role === 'staff') return { data, meta }; // Nhân viên không xem việc thu tiền.
+  const payments = await summarizeManyPayments(data);
+  return { data: data.map((booking, i) => ({ ...booking.toJSON(), payment: payments[i] })), meta };
 }
 
 const countSelected = (bookingId, session = null) =>

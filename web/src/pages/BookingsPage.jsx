@@ -3,7 +3,7 @@ import { useBookings } from '../api/bookings';
 import Button from '../components/Button';
 import Pagination from '../components/Pagination';
 import { EmptyState, QueryState } from '../components/States';
-import StatusBadge from '../components/StatusBadge';
+import StatusBadge, { PaymentBadge } from '../components/StatusBadge';
 import Table from '../components/Table';
 import { formatDate, formatMoney, formatTime } from '../utils/format';
 import { BOOKING_STATUS, SLOT_LABEL } from '../utils/labels';
@@ -60,7 +60,7 @@ export default function BookingsPage() {
         </div>
       ),
     },
-    { key: 'status', header: 'Trạng thái', render: (b) => <StatusBadge status={b.status} /> },
+    { key: 'status', header: 'Trạng thái', render: (b) => <div className="badges"><StatusBadge status={b.status} /><PaymentBadge payment={b.payment} /></div> },
   ];
 
   const empty =

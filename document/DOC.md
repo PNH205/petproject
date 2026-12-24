@@ -675,7 +675,7 @@ Chi tiết của các API trên:
 - Các API này cũng trả `review` gồm `editedCount` (số ảnh được chọn đã có bản chỉnh và không chờ sửa) và `remainingRevisions` (số lượt sửa còn lại).
 - Gửi album hoàn thiện khi còn ảnh chưa xong trả `409 PHOTOS_NOT_READY`, `details` là mảng `{ photoId, fileName }`.
 - Gửi yêu cầu sửa khi hết lượt trả `409 NO_REVISIONS_LEFT`, khi chưa đánh dấu ảnh nào trả `409 NO_PHOTOS_FLAGGED`. Xác nhận khi còn ảnh đánh dấu trả `409 PHOTOS_FLAGGED`.
-- Admin và chủ đơn nhận thêm `payment` gồm `total, paid, remaining, overpaid, hasPending, due`. `due` là khoản được phép trả lúc này `{ type, amount }`, hoặc `null`. Nhân viên không nhận `payment`, và nhật ký trả cho nhân viên không có các dòng về tiền.
+- Admin và chủ đơn nhận thêm `payment`, cả trong danh sách lẫn chi tiết đơn, gồm `total, paid, remaining, overpaid, hasPending, due`. `due` là khoản được phép trả lúc này `{ type, amount }`, hoặc `null`. Nhân viên không nhận `payment`, và nhật ký trả cho nhân viên không có các dòng về tiền.
 - Bàn giao khi chưa thu đủ trả `409 NOT_FULLY_PAID`, `details` gồm `remaining`. Khách trả dư vẫn bàn giao được.
 - Khi đơn bị hủy, ca làm bị xóa nên ekip không còn mở được đơn; người chỉnh ảnh vẫn xem được.
 - `q` tìm theo mã đơn, tên hoặc số điện thoại khách. `from`, `to` có dạng `YYYY-MM-DD`, tính trọn ngày theo giờ Việt Nam và lọc theo `startAt`, nên đơn chưa duyệt không xuất hiện khi dùng hai tham số này.
@@ -803,6 +803,8 @@ Trang Việc của tôi chia ba nhóm: Sắp chụp (`confirmed`, người trong
 Lịch ekip: admin thấy mọi nhân viên đang hoạt động, kể cả người không có ca, để biết ai rảnh; nhân viên đã khóa chỉ hiện khi còn ca trong tuần. Tuần và nhân viên đang lọc nằm trên URL. Phần đăng ký nghỉ (W10) thuộc P2.
 
 Tab Ảnh: mọi người được phân công tải và xóa được ảnh nháp; khi đơn `editing`, chỉ người chỉnh ảnh và admin có nút tải ảnh gốc và nộp bản chỉnh, người khác chỉ xem. Ảnh gốc tải về giữ nguyên `fileName`. Các bước đã chụp xong, gửi album nháp và gửi album hoàn thiện đều hỏi xác nhận vì không quay lại được.
+
+Nhãn về tiền, chỉ admin thấy, ở danh sách và đầu trang chi tiết đơn: "Chờ đối soát" khi `payment.hasPending`; "Chưa cọc" khi `payment.due.type` là `deposit`, tức đơn đã duyệt đến khi khách chọn xong ảnh mà chưa trả khoản nào. Nút "Bàn giao" nằm ở đầu trang chi tiết đơn.
 
 ```mermaid
 flowchart LR
@@ -1089,3 +1091,4 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 24/12/2026 | Làm rõ website: các hàng hiển thị trong lịch ekip |
 | 24/12/2026 | Làm rõ thanh toán: `payment` trong chi tiết đơn, nội dung chuyển khoản bỏ dấu gạch, mã QR dạng SVG, trả dư và hoàn tiền |
 | 24/12/2026 | Tải ảnh nháp nhận thêm `photoIds` để gửi lại không tạo ảnh trùng; làm rõ tab Ảnh trên website |
+| 24/12/2026 | Danh sách đơn trả thêm `payment`; làm rõ nhãn "Chưa cọc", "Chờ đối soát" trên website |
