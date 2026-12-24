@@ -419,7 +419,7 @@ Mức ưu tiên: **P1** là bắt buộc để chạy trọn luồng chính, **P
 | Nhóm | Yêu cầu |
 |---|---|
 | Bảo mật | Mật khẩu băm bằng bcrypt; kiểm tra vai trò và quyền sở hữu đơn ở backend, không chỉ ẩn nút trên giao diện; giới hạn số lần thử đăng nhập |
-| Riêng tư | Ảnh khách không truy cập được bằng đường dẫn công khai cố định; đường dẫn ảnh có chữ ký và hạn dùng |
+| Riêng tư | Ảnh khách không truy cập được bằng đường dẫn công khai cố định; đường dẫn xem trước có chữ ký, đường dẫn tải bản đầy đủ có hạn dùng |
 | Hiệu năng | Lưới ảnh dùng ảnh thu nhỏ và phân trang 30 ảnh mỗi lần |
 | Toàn vẹn | Duyệt đơn và xếp ca nằm trong một transaction; bấm hai lần không tạo hai lần chuyển trạng thái |
 | Khả dụng | Mỗi màn hình có đủ trạng thái đang tải, trống, lỗi và nút thử lại |
@@ -666,7 +666,7 @@ Khi mở lại chọn ảnh (T7), backend đặt lại `extraPhotoCount` về 0 
 
 | Phương thức | Đường dẫn | Đầu vào | Đầu ra | Quyền |
 |---|---|---|---|---|
-| GET | `/bookings/:id/photos` | `?selected&page` | Ảnh kèm URL xem trước có hạn | Người liên quan; khách chỉ xem từ `selecting` |
+| GET | `/bookings/:id/photos` | `?selected&page` | Ảnh kèm URL xem trước có chữ ký | Người liên quan; khách chỉ xem từ `selecting` |
 | POST | `/bookings/:id/photos` | File `photos[]`, tối đa 10 file mỗi lần | Ảnh thành công và ảnh lỗi | Nhân viên được phân công, Admin; khi `shot` |
 | DELETE | `/photos/:id` | – | Thông báo | Như trên; khi `shot` |
 | PUT | `/photos/:id/selection` | `selected, note` | Ảnh | Chủ đơn; khi `selecting` |
@@ -866,8 +866,8 @@ flowchart LR
     end
     API --> DB[(MongoDB)]
     API --> ST[(Kho lưu ảnh)]
-    W -.->|URL có hạn| ST
-    A -.->|URL có hạn| ST
+    W -.->|URL có chữ ký| ST
+    A -.->|URL có chữ ký| ST
 ```
 
 Website và Android dùng chung một backend và một cơ sở dữ liệu. File ảnh không lưu trong MongoDB; cơ sở dữ liệu chỉ giữ mã định danh và thông tin ảnh.
@@ -888,6 +888,10 @@ Website và Android dùng chung một backend và một cơ sở dữ liệu. Fi
 
 ```text
 petproject/
+├── CLAUDE.md              # Quy ước dự án cho Claude Code
+├── .claude/
+│   ├── plans/             # Kế hoạch theo giai đoạn và từng task
+│   └── skills/run-task/   # Lệnh thực hiện một task
 ├── document/
 │   └── DOC.md
 ├── backend/
@@ -916,7 +920,7 @@ Luồng xử lý trong backend: `route → xác thực → phân quyền → ki�
 
 **Chống trùng lịch đồng thời.** Chỉ kiểm tra rồi thêm ca là chưa đủ: hai yêu cầu có thể cùng thấy nhân viên đang rảnh. Khi duyệt đơn, đổi lịch hoặc đăng ký nghỉ, backend mở transaction, tăng `scheduleVersion` của từng nhân viên trước, sau đó mới kiểm tra trùng và lưu ca. Hai transaction cùng sửa một nhân viên sẽ xung đột, một bên phải chạy lại và nhìn thấy ca vừa thêm.
 
-**Bảo vệ ảnh.** Ảnh khách được lưu ở chế độ cần chữ ký. Backend kiểm tra quyền rồi mới tạo URL. Bản xem trước có kích thước giới hạn và dấu mờ; client không nhận `publicId`.
+**Bảo vệ ảnh.** Ảnh khách được lưu ở chế độ cần chữ ký. Backend kiểm tra quyền rồi mới tạo URL. Bản xem trước có kích thước giới hạn và dấu mờ. Chữ ký gắn với phép biến đổi nên không thể sửa URL để bỏ dấu mờ, nhưng URL xem trước không tự hết hạn: ai có được URL vẫn xem được bản có dấu mờ. Bản đầy đủ chỉ tải được qua URL riêng hết hạn sau 5 phút. API không trả `publicId` thành trường riêng.
 
 **Phiên đăng nhập.** JWT có hạn 7 ngày. Mỗi request, backend đọc lại người dùng để tài khoản bị khóa mất quyền ngay. Ứng dụng di động lưu token bằng `expo-secure-store`, không dùng AsyncStorage vì AsyncStorage không mã hóa.
 
@@ -939,6 +943,8 @@ Dự án do một người thực hiện, hạn nộp ngày **28/12/2026**. Vì 
 | 26/12 | Website: W1 đến W9 | Admin và nhân viên làm trọn phần việc trên trình duyệt |
 | 27/12 | Ứng dụng di động: A1 đến A8, A11 | Khách làm trọn phần việc trên điện thoại thật |
 | 28/12 | Tích hợp, sửa lỗi, triển khai, tạo APK, viết hướng dẫn, nộp bài | Một đơn đi hết luồng trên bản đã triển khai |
+
+Kế hoạch chi tiết đến từng task và trạng thái hiện tại nằm ở [.claude/plans/README.md](../.claude/plans/README.md).
 
 **Thứ tự cắt giảm nếu chậm tiến độ:**
 
@@ -1010,3 +1016,4 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 |---|---|
 | 24/12/2026 | Tạo bản đặc tả và thiết kế đầu tiên |
 | 24/12/2026 | Chốt React Native, Cloudinary; thêm thanh toán bằng mã QR (UC17); lập kế hoạch bốn ngày cho một người |
+| 24/12/2026 | Chia kế hoạch thành các task; làm rõ URL xem trước có chữ ký nhưng không tự hết hạn |

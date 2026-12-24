@@ -1,0 +1,72 @@
+# Kế hoạch tổng – Photo Studio
+
+Kế hoạch có ba tầng: file này (toàn dự án) → `PLAN.md` của từng giai đoạn → từng file task. Đặc tả hệ thống nằm ở [DOC.md](../../document/DOC.md); file task chỉ nêu việc phải làm và trỏ về mã trong đặc tả.
+
+**Cách dùng:** gõ `/run-task 1.1` để làm một task, hoặc `/run-task` để làm task kế tiếp. Nên mở phiên mới cho mỗi task.
+
+**Trạng thái:** `todo`, `doing`, `blocked`, `done`. Trạng thái chỉ ghi ở bảng dưới, không ghi trong file task.
+
+## Các giai đoạn
+
+| Giai đoạn | Ngày | Kết quả |
+|---|---|---|
+| 0. Nền tảng | 24/12 | Đặc tả, tài khoản, phân quyền, gói chụp |
+| [1. Backend nghiệp vụ](phase-1-backend/PLAN.md) | 25/12 | Một đơn đi hết luồng qua API |
+| [2. Website](phase-2-website/PLAN.md) | 26/12 | Admin và nhân viên làm việc trên trình duyệt |
+| [3. Ứng dụng di động](phase-3-mobile/PLAN.md) | 27/12 | Khách làm việc trên điện thoại |
+| [4. Phát hành](phase-4-release/PLAN.md) | 28/12 | Bản triển khai, APK, hướng dẫn |
+
+## Danh sách task
+
+| Mã | Task | Phụ thuộc | Ưu tiên | Trạng thái | Ghi chú |
+|---|---|---|---|---|---|
+| 0.1 | Đặc tả và backend nền tảng | – | P1 | done | 20 ca kiểm thử đạt |
+| 1.1 | [Đơn đặt lịch](phase-1-backend/1.1-bookings.md) | 0.1 | P1 | todo | |
+| 1.2 | [Duyệt đơn và lịch ekip](phase-1-backend/1.2-crew-schedule.md) | 1.1 | P1 | todo | |
+| 1.3 | [Album bản nháp](phase-1-backend/1.3-draft-album.md) | 1.2 | P1 | todo | |
+| 1.4 | [Khách chọn ảnh](phase-1-backend/1.4-photo-selection.md) | 1.3 | P1 | todo | |
+| 1.5 | [Album hoàn thiện](phase-1-backend/1.5-final-album.md) | 1.4 | P1 | todo | |
+| 1.6 | [Thanh toán QR và bàn giao](phase-1-backend/1.6-payment-delivery.md) | 1.5 | P1 | todo | |
+| 1.7 | [Kiểm thử trọn luồng](phase-1-backend/1.7-e2e-tests.md) | 1.6 | P1 | todo | Cần khóa Cloudinary và Atlas |
+| 1.8 | [Thông báo và thống kê](phase-1-backend/1.8-notifications-stats.md) | 1.7 | P2 | todo | |
+| 2.1 | [Khung website và đăng nhập](phase-2-website/2.1-scaffold-auth.md) | 0.1 | P1 | todo | |
+| 2.2 | [Gói chụp và tài khoản](phase-2-website/2.2-packages-users.md) | 2.1 | P1 | todo | |
+| 2.3 | [Danh sách, chi tiết và duyệt đơn](phase-2-website/2.3-bookings.md) | 2.1, 1.2 | P1 | todo | |
+| 2.4 | [Lịch ekip](phase-2-website/2.4-schedule.md) | 2.3 | P1 | todo | |
+| 2.5 | [Quản lý ảnh của đơn](phase-2-website/2.5-photos.md) | 2.3, 1.5 | P1 | todo | |
+| 2.6 | [Thanh toán và bàn giao](phase-2-website/2.6-payment-delivery.md) | 2.3, 1.6 | P1 | todo | |
+| 2.7 | [Tổng quan, nhật ký, thông báo](phase-2-website/2.7-dashboard.md) | 2.6, 1.8 | P2 | todo | |
+| 3.1 | [Khung ứng dụng và đăng nhập](phase-3-mobile/3.1-scaffold-auth.md) | 0.1 | P1 | todo | |
+| 3.2 | [Gói chụp và đặt lịch](phase-3-mobile/3.2-packages-booking.md) | 3.1, 1.1 | P1 | todo | |
+| 3.3 | [Đơn của tôi](phase-3-mobile/3.3-my-bookings.md) | 3.2, 1.2 | P1 | todo | |
+| 3.4 | [Thanh toán QR](phase-3-mobile/3.4-qr-payment.md) | 3.3, 1.6 | P1 | todo | |
+| 3.5 | [Chọn ảnh](phase-3-mobile/3.5-photo-selection.md) | 3.3, 1.4 | P1 | todo | |
+| 3.6 | [Duyệt album](phase-3-mobile/3.6-album-review.md) | 3.5, 1.5 | P1 | todo | |
+| 3.7 | [Tải ảnh bàn giao](phase-3-mobile/3.7-download.md) | 3.6, 1.6 | P1 | todo | |
+| 3.8 | [Thông báo và hồ sơ](phase-3-mobile/3.8-notifications-profile.md) | 3.7, 1.8 | P2 | todo | |
+| 4.1 | [Triển khai backend](phase-4-release/4.1-deploy-backend.md) | 1.7 | P1 | todo | |
+| 4.2 | [Triển khai website](phase-4-release/4.2-deploy-website.md) | 4.1, 2.6 | P1 | todo | |
+| 4.3 | [Tạo APK](phase-4-release/4.3-build-apk.md) | 4.1, 3.1 | P1 | todo | Cần tài khoản Expo |
+| 4.4 | [Chạy trọn luồng và sửa lỗi](phase-4-release/4.4-integration.md) | 4.2, 4.3, 3.7 | P1 | todo | |
+| 4.5 | [Hướng dẫn và nộp bài](phase-4-release/4.5-handover.md) | 4.4 | P1 | todo | |
+
+## Thứ tự thực hiện
+
+1.1 → 1.2 → 1.3 → 1.4 → 1.5 → 1.6 → 1.7 → 4.1 → 2.1 → 2.2 → 2.3 → 2.4 → 2.5 → 2.6 → 4.2 → 3.1 → 4.3 → 3.2 → 3.3 → 3.4 → 3.5 → 3.6 → 3.7 → 4.4 → 4.5
+
+Task P2, chỉ khi còn thời gian: 1.8 → 2.7 → 3.8
+
+Hai task phát hành được kéo lên sớm có chủ đích:
+
+- **4.1 ngay sau backend:** ứng dụng Android bản phát hành cần API dùng HTTPS.
+- **4.3 ngay sau 3.1:** tạo thử APK khi ứng dụng còn nhỏ để lộ lỗi cấu hình sớm. Bản nộp được tạo lại ở 4.4.
+
+## Việc bạn phải tự làm
+
+| Việc | Cần trước task |
+|---|---|
+| Đăng ký Cloudinary và MongoDB Atlas, điền `backend/.env` | 1.7 |
+| Chọn tài khoản ngân hàng hiển thị trên mã QR | 1.7 |
+| Đăng ký nơi chạy backend và website | 4.1 |
+| Cài Expo Go trên điện thoại Android | 3.1 |
+| Đăng ký tài khoản Expo | 4.3 |
