@@ -24,14 +24,14 @@ Kế hoạch có ba tầng: file này (toàn dự án) → `PLAN.md` của từn
 | 1.1 | [Đơn đặt lịch](phase-1-backend/1.1-bookings.md) | 0.1 | P1 | done | 34 ca kiểm thử đạt (14 ca mới) |
 | 1.2 | [Duyệt đơn và lịch ekip](phase-1-backend/1.2-crew-schedule.md) | 1.1 | P1 | done | 52 ca kiểm thử đạt (18 ca mới) |
 | 1.3 | [Album bản nháp](phase-1-backend/1.3-draft-album.md) | 1.2 | P1 | done | 65 ca kiểm thử đạt (13 ca mới); chưa thử với Cloudinary thật (1.7) |
-| 1.4 | [Khách chọn ảnh](phase-1-backend/1.4-photo-selection.md) | 1.3 | P1 | todo | |
+| 1.4 | [Khách chọn ảnh](phase-1-backend/1.4-photo-selection.md) | 1.3 | P1 | done | 75 ca kiểm thử đạt (10 ca mới) |
 | 1.5 | [Album hoàn thiện](phase-1-backend/1.5-final-album.md) | 1.4 | P1 | todo | |
 | 1.6 | [Thanh toán QR và bàn giao](phase-1-backend/1.6-payment-delivery.md) | 1.5 | P1 | todo | |
 | 1.7 | [Kiểm thử trọn luồng](phase-1-backend/1.7-e2e-tests.md) | 1.6 | P1 | todo | Cần khóa Cloudinary và Atlas |
 | 1.8 | [Thông báo và thống kê](phase-1-backend/1.8-notifications-stats.md) | 1.7 | P2 | todo | |
 | 2.1 | [Khung website và đăng nhập](phase-2-website/2.1-scaffold-auth.md) | 0.1 | P1 | done | 45 kiểm tra trên Chrome đạt |
 | 2.2 | [Gói chụp và tài khoản](phase-2-website/2.2-packages-users.md) | 2.1 | P1 | done | 59 kiểm tra trên Chrome đạt |
-| 2.3 | [Danh sách, chi tiết và duyệt đơn](phase-2-website/2.3-bookings.md) | 2.1, 1.2 | P1 | todo | |
+| 2.3 | [Danh sách, chi tiết và duyệt đơn](phase-2-website/2.3-bookings.md) | 2.1, 1.2 | P1 | done | 56 kiểm tra trên Chrome đạt; cảnh báo chưa cọc (BR-08) để 2.6 vì chưa có API thanh toán |
 | 2.4 | [Lịch ekip](phase-2-website/2.4-schedule.md) | 2.3 | P1 | todo | |
 | 2.5 | [Quản lý ảnh của đơn](phase-2-website/2.5-photos.md) | 2.3, 1.5 | P1 | todo | |
 | 2.6 | [Thanh toán và bàn giao](phase-2-website/2.6-payment-delivery.md) | 2.3, 1.6 | P1 | todo | |

@@ -26,3 +26,10 @@ export const formatDate = (value) => (value ? dateFormat.format(new Date(value))
 export const formatTime = (value) => (value ? timeFormat.format(new Date(value)) : EMPTY);
 
 export const formatDateTime = (value) => (value ? `${formatDate(value)} ${formatTime(value)}` : EMPTY);
+
+// 15/01/2027, 08:30 đến 11:30; khác ngày thì ghi đủ cả hai đầu.
+export function formatRange(startAt, endAt) {
+  if (!startAt || !endAt) return EMPTY;
+  const sameDay = formatDate(startAt) === formatDate(endAt);
+  return `${formatDate(startAt)}, ${formatTime(startAt)} đến ${sameDay ? '' : `${formatDate(endAt)}, `}${formatTime(endAt)}`;
+}

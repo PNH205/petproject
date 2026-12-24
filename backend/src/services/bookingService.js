@@ -145,9 +145,19 @@ async function list(user, { status, q, from, to, page, limit }) {
   return paginate(Booking, { $and: conditions }, { page, limit }, { populate: RELATED });
 }
 
+const countSelected = (bookingId, session = null) =>
+  Photo.countDocuments({ bookingId, selected: true }).session(session);
+
+// Phí vượt gói theo BR-05, tính từ giá đã sao chép vào đơn.
+function summarizeSelection({ packageSnapshot: { includedPhotos, extraPhotoPrice } }, selectedCount) {
+  const extraPhotoCount = Math.max(0, selectedCount - includedPhotos);
+  return { selectedCount, includedPhotos, extraPhotoCount, extraAmount: extraPhotoCount * extraPhotoPrice };
+}
+
 async function get(user, id) {
   const booking = await getAccessibleBooking(user, id);
-  return booking.populate(RELATED);
+  await booking.populate(RELATED);
+  return { ...booking.toJSON(), selection: summarizeSelection(booking, await countSelected(id)) };
 }
 
 async function update(customer, id, input) {
@@ -360,7 +370,48 @@ async function publishDraft(actor, id) {
   return get(actor, id);
 }
 
+async function submitSelection(customer, id) {
+  await getAccessibleBooking(customer, id);
+  await mongoose.connection.transaction(async (session) => {
+    // Đọc lại trong transaction vì người chỉnh ảnh có thể vừa được đổi.
+    const booking = await Booking.findById(id).session(session);
+    // Đổi trạng thái trước rồi mới đếm, để lựa chọn đang lưu song song không làm sai phí.
+    await transition({
+      booking, from: 'selecting', to: 'editing', actor: customer, action: 'submit_selection', session,
+      set: { selectionSubmittedAt: new Date() },
+      notify: notices([booking.editorId], 'Có ảnh cần chỉnh', `Khách đã gửi danh sách ảnh của đơn ${booking.code}`),
+    });
+    const { selectedCount, extraPhotoCount, extraAmount } = summarizeSelection(booking, await countSelected(id, session));
+    if (!selectedCount) throw new ApiError(409, 'NO_PHOTOS_SELECTED', 'Cần chọn ít nhất một ảnh');
+    await Booking.updateOne(
+      { _id: id },
+      { $set: { extraPhotoCount, totalAmount: booking.packageSnapshot.price + extraAmount } },
+      { session }
+    );
+  });
+  return get(customer, id);
+}
+
+async function reopenSelection(admin, id, reason) {
+  await getAccessibleBooking(admin, id);
+  await mongoose.connection.transaction(async (session) => {
+    const booking = await Booking.findById(id).session(session);
+    await transition({
+      booking, from: 'editing', to: 'selecting', actor: admin, action: 'reopen_selection', note: reason, session,
+      set: { extraPhotoCount: 0, totalAmount: booking.packageSnapshot.price, selectionSubmittedAt: null },
+      notify: notices(
+        [booking.customerId, booking.editorId], 'Đã mở lại chọn ảnh', `Đơn ${booking.code}: ${reason}`
+      ),
+    });
+    if (await Photo.exists({ bookingId: id, final: { $ne: null } }).session(session)) {
+      throw new ApiError(409, 'FINAL_PHOTOS_EXIST', 'Đã có ảnh được chỉnh, không thể mở lại chọn ảnh');
+    }
+  });
+  return get(admin, id);
+}
+
 module.exports = {
   create, list, get, update, logs, confirm, reject, cancel, reschedule, setEditor, markShot, publishDraft,
+  submitSelection, reopenSelection,
   getAccessibleBooking, transition, invalidStatus,
 };

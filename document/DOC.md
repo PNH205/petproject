@@ -669,12 +669,14 @@ Chi tiết của các API trên:
 - Trùng lịch trả `409 SCHEDULE_CONFLICT`, `details` liệt kê từng ca bị trùng. Khách hủy muộn hơn mốc ở BR-04 trả `409 CANCEL_TOO_LATE`.
 - Đánh dấu đã chụp trước `startAt` trả `409 SHOOT_NOT_STARTED`. Người chỉnh ảnh không thuộc ekip xem được đơn nhưng không đánh dấu được, trả `403`.
 - Gửi album nháp khi chưa đủ ảnh trả `409 NOT_ENOUGH_PHOTOS`, `details` gồm `required, uploaded, missing`.
+- `GET /bookings/:id` và các API chuyển trạng thái trả thêm `selection` gồm `selectedCount, includedPhotos, extraPhotoCount, extraAmount`, tính theo số ảnh đang được chọn. Khi `selecting` đây là phí tạm tính; `extraPhotoCount` và `totalAmount` của đơn chỉ đổi khi khách gửi danh sách.
+- Gửi danh sách khi chưa chọn ảnh nào trả `409 NO_PHOTOS_SELECTED`. Mở lại chọn ảnh khi đã có bản chỉnh trả `409 FINAL_PHOTOS_EXIST`; mở lại thành công thì báo cho khách và người chỉnh ảnh.
 - Khi đơn bị hủy, ca làm bị xóa nên ekip không còn mở được đơn; người chỉnh ảnh vẫn xem được.
 - `q` tìm theo mã đơn, tên hoặc số điện thoại khách. `from`, `to` có dạng `YYYY-MM-DD`, tính trọn ngày theo giờ Việt Nam và lọc theo `startAt`, nên đơn chưa duyệt không xuất hiện khi dùng hai tham số này.
 - Đặt gói đã ngừng bán hoặc không tồn tại trả `409 PACKAGE_UNAVAILABLE`.
 - Đơn chụp tại `studio` không lưu `address`. Khi đổi từ `outdoor` sang `studio`, địa chỉ cũ bị xóa.
 
-Khi mở lại chọn ảnh (T7), backend đặt lại `extraPhotoCount` về 0 và `totalAmount` về giá gói; các ảnh đã chọn được giữ nguyên để khách sửa tiếp.
+Khi mở lại chọn ảnh (T7), backend đặt lại `extraPhotoCount` về 0, `totalAmount` về giá gói và xóa `selectionSubmittedAt`; các ảnh đã chọn được giữ nguyên để khách sửa tiếp.
 
 ### 6.5. Ảnh
 
@@ -693,6 +695,7 @@ Chi tiết của các API trên:
 - Ảnh trả về gồm `_id, bookingId, fileName, draft, selected, selectionNote, revision, final`. `draft` gồm `width, height, bytes, uploadedAt, thumbUrl, largeUrl`; `final` như `draft`, thêm `version`, hoặc `null`.
 - Danh sách mặc định 30 ảnh mỗi trang, theo thứ tự tải lên. Khách gọi trước `selecting` nhận `404`.
 - Tải ảnh nháp trả `201` với `{ photos, errors }`; mỗi phần tử của `errors` gồm `fileName, code, message`. Từng ảnh sai định dạng, quá 10 MB hoặc lỗi kho nằm trong `errors`, kể cả khi mọi ảnh đều lỗi. Quá 10 file, không có file nào, hoặc có file trên 50 MB thì cả lô bị từ chối.
+- Khi chọn ảnh, `note` tối đa 500 ký tự; không gửi `note` thì giữ ghi chú cũ, gửi chuỗi rỗng hoặc bỏ chọn thì xóa ghi chú.
 
 Bản chỉnh đang làm dở không được trả cho khách: trường `final` chỉ xuất hiện trong phản hồi cho khách khi đơn ở `reviewing`, `approved` hoặc `delivered`.
 
@@ -772,6 +775,10 @@ Phản hồi `200` (rút gọn):
 | Tài khoản | `/users` | Admin | Nhân viên, khách hàng, khóa tài khoản |
 
 Trang Tổng quan thuộc P2. Khi chưa có, `/` chuyển admin đến `/bookings` và nhân viên đến `/my-work`. Tài khoản `customer` đăng nhập website thì được báo dùng ứng dụng di động và không giữ phiên.
+
+Xếp lịch trên website: giờ bắt đầu gợi ý theo buổi khách muốn (sáng 08:00, chiều 14:00, tối 18:00), giờ kết thúc cộng thêm thời lượng gói; admin sửa được cả hai. Mỗi vị trí trong ekip chọn được nhiều người. Người chỉnh ảnh không cần rảnh trong giờ chụp.
+
+Trang Việc của tôi chia ba nhóm: Sắp chụp (`confirmed`, người trong ekip), Cần tải ảnh (`shot`, mọi người được phân công), Cần chỉnh (`editing`, người chỉnh ảnh).
 
 ```mermaid
 flowchart LR
@@ -1052,3 +1059,5 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 24/12/2026 | Làm rõ website: trang mở sau đăng nhập khi chưa có Tổng quan, cách lưu phiên, từ chối tài khoản khách |
 | 24/12/2026 | Làm rõ API duyệt đơn và lịch: vị trí trong ekip, dữ liệu kèm theo đơn, mã lỗi, điều kiện của ca nghỉ |
 | 24/12/2026 | Làm rõ album nháp: chỉ ekip và admin đánh dấu đã chụp, dữ liệu ảnh trả về, lỗi từng ảnh trong lô, thêm `photoVersion` và `format` |
+| 24/12/2026 | Làm rõ chọn ảnh: `selection` trong chi tiết đơn, cách lưu ghi chú, mã lỗi khi gửi và mở lại danh sách |
+| 24/12/2026 | Làm rõ website: gợi ý giờ khi xếp lịch, các nhóm trong Việc của tôi |

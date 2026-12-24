@@ -133,4 +133,21 @@ async function remove(user, id) {
   await removeQuietly(photo.draft.publicId);
 }
 
-module.exports = { uploadDrafts, list, remove };
+// Không gửi `note` thì giữ ghi chú cũ; bỏ chọn thì xóa ghi chú.
+async function setSelection(customer, id, { selected, note }) {
+  const { photo, booking } = await getAccessiblePhoto(customer, id);
+  const changes = { selected };
+  if (!selected) changes.selectionNote = '';
+  else if (note !== undefined) changes.selectionNote = note;
+
+  const updated = await changePhotos(booking._id, 'selecting', async (session) => {
+    const saved = await Photo.findOneAndUpdate(
+      { _id: photo._id }, { $set: changes }, { returnDocument: 'after', runValidators: true, session }
+    );
+    if (!saved) throw photoNotFound();
+    return saved;
+  });
+  return present(updated, booking, customer);
+}
+
+module.exports = { uploadDrafts, list, remove, setSelection };

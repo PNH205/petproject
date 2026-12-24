@@ -5,6 +5,8 @@ module.exports = {
     res.json(await photoService.list(req.user, req.valid.params.id, req.valid.query)),
   uploadDrafts: async (req, res) =>
     res.status(201).json({ data: await photoService.uploadDrafts(req.user, req.valid.params.id, req.files) }),
+  setSelection: async (req, res) =>
+    res.json({ data: await photoService.setSelection(req.user, req.valid.params.id, req.valid.body) }),
   remove: async (req, res) => {
     await photoService.remove(req.user, req.valid.params.id);
     res.json({ data: { message: 'Đã xóa ảnh' } });

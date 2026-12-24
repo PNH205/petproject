@@ -29,7 +29,7 @@ module.exports = {
     editorId: objectId,
   }),
   setEditor: z.object({ editorId: objectId }),
-  closeBooking: z.object({ reason: text(500, 'Lý do') }),
+  withReason: z.object({ reason: text(500, 'Lý do') }),
   listBookings: z.object({
     ...pageFields,
     status: z.enum(STATUSES).optional(),

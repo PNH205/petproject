@@ -27,4 +27,11 @@ export const POSITION_LABEL = {
   editor: 'Chỉnh ảnh',
 };
 
+// Các vị trí trong ekip; người chỉnh ảnh không đi chụp.
+export const CREW_POSITIONS = ['photographer', 'assistant', 'makeup'];
+
+export const SLOT_LABEL = { morning: 'Sáng', afternoon: 'Chiều', evening: 'Tối' };
+
+export const LOCATION_LABEL = { studio: 'Tại studio', outdoor: 'Bên ngoài' };
+
 export const ROLE_LABEL = { admin: 'Quản trị viên', staff: 'Nhân viên', customer: 'Khách hàng' };

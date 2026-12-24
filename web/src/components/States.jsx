@@ -24,7 +24,8 @@ export function EmptyState({ title, children }) {
 // empty là phần hiện khi danh sách rỗng; children là hàm nhận dữ liệu.
 export function QueryState({ query, empty, children }) {
   const { data, error, isFetching, refetch } = query;
-  if (data) return data.data.length ? children(data) : empty;
+  // Dữ liệu cũ không còn giá trị khi backend báo không tìm thấy, ví dụ nhân viên vừa bị rút khỏi đơn.
+  if (data && error?.status !== 404) return data.data.length === 0 ? empty : children(data);
   if (error && !isFetching) return <ErrorState error={error} onRetry={refetch} />;
   return <Loading />;
 }

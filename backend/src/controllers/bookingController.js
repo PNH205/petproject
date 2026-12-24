@@ -21,5 +21,9 @@ module.exports = {
     res.json({ data: await bookingService.markShot(req.user, req.valid.params.id) }),
   publishDraft: async (req, res) =>
     res.json({ data: await bookingService.publishDraft(req.user, req.valid.params.id) }),
+  submitSelection: async (req, res) =>
+    res.json({ data: await bookingService.submitSelection(req.user, req.valid.params.id) }),
+  reopenSelection: async (req, res) =>
+    res.json({ data: await bookingService.reopenSelection(req.user, req.valid.params.id, req.valid.body.reason) }),
   logs: async (req, res) => res.json({ data: await bookingService.logs(req.user, req.valid.params.id) }),
 };
