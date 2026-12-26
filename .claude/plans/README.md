@@ -36,7 +36,7 @@ Kế hoạch có ba tầng: file này (toàn dự án) → `PLAN.md` của từn
 | 2.5 | [Quản lý ảnh của đơn](phase-2-website/2.5-photos.md) | 2.3, 1.5 | P1 | done | 46 kiểm tra trên Chrome với Cloudinary thật đạt; thêm `photoIds` ở backend để không lưu trùng ảnh (2 ca kiểm thử mới) |
 | 2.6 | [Thanh toán và bàn giao](phase-2-website/2.6-payment-delivery.md) | 2.3, 1.6 | P1 | done | |
 | 2.7 | [Tổng quan, nhật ký, thông báo](phase-2-website/2.7-dashboard.md) | 2.6, 1.8 | P2 | todo | |
-| 3.1 | [Khung ứng dụng và đăng nhập](phase-3-mobile/3.1-scaffold-auth.md) | 0.1 | P1 | todo | |
+| 3.1 | [Khung ứng dụng và đăng nhập](phase-3-mobile/3.1-scaffold-auth.md) | 0.1 | P1 | blocked | expo-doctor 20/20, xuất bản Android đạt; luồng đăng nhập đã thử trên trình duyệt; chờ người dùng thử bằng Expo Go |
 | 3.2 | [Gói chụp và đặt lịch](phase-3-mobile/3.2-packages-booking.md) | 3.1, 1.1 | P1 | todo | |
 | 3.3 | [Đơn của tôi](phase-3-mobile/3.3-my-bookings.md) | 3.2, 1.2 | P1 | todo | |
 | 3.4 | [Thanh toán QR](phase-3-mobile/3.4-qr-payment.md) | 3.3, 1.6 | P1 | todo | |

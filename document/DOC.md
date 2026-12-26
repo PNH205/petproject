@@ -293,8 +293,8 @@ Mức ưu tiên: **P1** là bắt buộc để chạy trọn luồng chính, **P
 |---|---|
 | Tác nhân | Khách hàng; nhân viên và admin chỉ đăng nhập |
 | Tiền điều kiện | Có kết nối mạng |
-| Luồng chính | 1. Khách nhập họ tên, email, số điện thoại, mật khẩu.<br>2. Backend kiểm tra dữ liệu, băm mật khẩu, tạo tài khoản `customer`.<br>3. Backend trả token và thông tin người dùng.<br>4. Ứng dụng lưu token và mở trang chủ. |
-| Ngoại lệ | Email đã tồn tại: báo lỗi tại ô email.<br>Sai email hoặc mật khẩu: báo chung "Email hoặc mật khẩu không đúng".<br>Tài khoản bị khóa: từ chối đăng nhập. |
+| Luồng chính | 1. Khách nhập họ tên, email, số điện thoại, mật khẩu.<br>2. Backend kiểm tra dữ liệu, băm mật khẩu, tạo tài khoản `customer`.<br>3. Backend trả token và thông tin người dùng.<br>4. Ứng dụng lưu token và mở trang chủ; nếu khách đang làm dở, ví dụ xem một gói, thì quay lại màn hình đó. |
+| Ngoại lệ | Email đã tồn tại: báo lỗi tại ô email.<br>Sai email hoặc mật khẩu: báo chung "Email hoặc mật khẩu không đúng".<br>Tài khoản bị khóa: từ chối đăng nhập.<br>Nhân viên hoặc admin đăng nhập trên ứng dụng: báo dùng website, không giữ phiên. |
 | Kết quả | Người dùng có phiên đăng nhập hợp lệ |
 
 #### UC03 – Gửi yêu cầu chụp
@@ -860,7 +860,7 @@ flowchart LR
 
 ### 7.2. Android
 
-Thanh điều hướng dưới có bốn mục: **Trang chủ, Đơn của tôi, Thông báo, Tài khoản**.
+Thanh điều hướng dưới có bốn mục: **Trang chủ, Đơn của tôi, Thông báo, Tài khoản**. Trang chủ xem được khi chưa đăng nhập; ba mục còn lại mời đăng nhập hoặc tạo tài khoản. Đăng xuất hoặc hết phiên thì xóa mọi dữ liệu riêng đã lưu đệm.
 
 | Màn hình | Nội dung chính |
 |---|---|
@@ -1095,3 +1095,4 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 24/12/2026 | Tải ảnh nháp nhận thêm `photoIds` để gửi lại không tạo ảnh trùng; làm rõ tab Ảnh trên website |
 | 24/12/2026 | Danh sách đơn trả thêm `payment`; làm rõ nhãn "Chưa cọc", "Chờ đối soát" trên website |
 | 25/12/2026 | Chuẩn bị triển khai backend: `TRUST_PROXY`, dừng êm, `GET /health` trả IP của người gọi |
+| 25/12/2026 | Làm rõ ứng dụng Android: màn hình mở sau khi đăng nhập, đăng ký; tài khoản nhân viên; nội dung khi chưa đăng nhập |

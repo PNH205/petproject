@@ -13,7 +13,7 @@ Khi mã nguồn cần khác đặc tả, sửa `document/DOC.md` trong cùng l�
 
 - `backend/`: Node.js, Express 5, Mongoose, CommonJS
 - `web/`: React, Vite, React Router, TanStack Query
-- `mobile/`: React Native, Expo (tạo ở task 3.1)
+- `mobile/`: React Native, Expo SDK 58, React Navigation, TanStack Query
 
 ## Lệnh backend (chạy trong `backend/`)
 
@@ -28,6 +28,15 @@ Khi mã nguồn cần khác đặc tả, sửa `document/DOC.md` trong cùng l�
 - `npm run build`: tạo bản phát hành vào `web/dist/`
 
 Trang mới khai báo trong `web/src/routes.jsx` (đường dẫn, vai trò, menu). Gọi API qua `web/src/api/client.js`; nhãn và định dạng nằm trong `web/src/utils/`.
+
+## Lệnh ứng dụng (chạy trong `mobile/`)
+
+- Lần đầu: `npm install`, sao chép `.env.example` thành `.env` rồi sửa địa chỉ API
+- `npm start`: quét mã QR bằng Expo Go trên điện thoại cùng mạng Wi-Fi. Điện thoại cần API đã triển khai hoặc `npm run dev`; không gọi được `localhost` và `dev:memory`
+- `npx expo-doctor` và `npx expo export --platform android`: kiểm tra cấu hình và mã nguồn
+- Cài thư viện bằng `npx expo install`, chỉ chọn thư viện chạy được trong Expo Go
+
+Màn hình khai báo trong `mobile/src/navigation/RootNavigator.jsx`. Nội dung cần đăng nhập bọc trong `SignedIn`. Truy vấn không thuộc riêng khách nào thì khai báo `meta: { public: true }`, còn lại bị xóa khi đăng xuất.
 
 ## Quy ước
 
