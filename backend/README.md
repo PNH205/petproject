@@ -67,11 +67,10 @@ Cấu hình cho [Render](https://render.com) nằm ở `render.yaml` tại thư 
 4. **Điền các biến Render hỏi:**
    - `MONGODB_URI`: giống `.env.production`
    - `CLOUDINARY_URL`, `BANK_ID`, `BANK_ACCOUNT_NO`, `BANK_ACCOUNT_NAME`
-   - `CORS_ORIGINS`: `http://localhost:5173`; thêm địa chỉ website sau khi triển khai website
 
-   `JWT_SECRET` do Render tự tạo.
+   `JWT_SECRET` do Render tự tạo. Blueprint tạo cả API lẫn website, địa chỉ của hai bên đã khai báo sẵn trong `render.yaml`. Nếu Render thêm đuôi vào tên vì trùng, sửa địa chỉ ở `render.yaml` và `mobile/eas.json`.
 5. **Cho phép Render vào Atlas:** trong trang dịch vụ trên Render, mở Connect, Outbound và sao chép các dải IP; thêm từng dải vào Network Access của Atlas. Sau đó chọn Manual Deploy nếu lần đầu chưa kết nối được.
-6. **Kiểm tra:** `node --env-file=.env.production scripts/check-deploy.js https://<địa-chỉ>.onrender.com`
+6. **Kiểm tra:** `node --env-file=.env.production scripts/check-deploy.js https://pstudio-booking-api.onrender.com https://pstudio-booking-web.onrender.com`
 
 Nếu script báo tăng hoặc giảm `TRUST_PROXY`, sửa giá trị trong `render.yaml`, đẩy lên và chạy lại đến khi cả hai kiểm tra về IP đều đạt.
 
@@ -87,5 +86,4 @@ Nếu script báo tăng hoặc giảm `TRUST_PROXY`, sửa giá trị trong `ren
 - Chọn ảnh: chọn và ghi chú, gửi danh sách, tính phí vượt gói, mở lại chọn ảnh
 - Album hoàn thiện: nộp bản chỉnh, gửi album, yêu cầu sửa, xác nhận, tải ảnh bằng URL có hạn
 - Thanh toán: mã QR, khách báo chuyển khoản, admin đối soát, ghi tiền mặt, hoàn tiền, hủy khoản; bàn giao
-
-Chưa có: thông báo, thống kê.
+- Thông báo, thống kê

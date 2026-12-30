@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-// Trạng thái chung của biểu mẫu đăng nhập và đăng ký. submit gửi biểu mẫu, thành công thì gọi onDone.
+// Trạng thái chung của các biểu mẫu tài khoản: đăng nhập, đăng ký, hồ sơ, mật khẩu. submit gửi biểu mẫu, thành công thì gọi onDone.
 export default function useAuthForm(initial, send, onDone) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState(null);

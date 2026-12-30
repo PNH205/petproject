@@ -47,6 +47,12 @@ export default function AuthProvider({ children }) {
     await enter(data);
   }
 
+  async function updateProfile(form) {
+    const { token: sentWith } = getSession();
+    const { data } = await api.put('/auth/me', form);
+    if (getSession().token === sentWith) queryClient.setQueryData(ME_KEY, data);
+  }
+
   const value = {
     user: token ? (me.data ?? null) : null,
     isRestoring: Boolean(token) && !me.data && !me.isError,
@@ -55,6 +61,7 @@ export default function AuthProvider({ children }) {
     endedBy,
     login,
     register,
+    updateProfile,
     logout: () => endSession('logout'),
   };
 

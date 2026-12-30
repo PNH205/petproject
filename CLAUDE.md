@@ -5,6 +5,7 @@ Hệ thống quản lý dịch vụ nhiếp ảnh: website cho admin và nhân v
 ## Tài liệu
 
 - `document/DOC.md`: đặc tả gốc (nghiệp vụ, dữ liệu, API, giao diện). File dài, tìm theo mã (`UC05`, `BR-05`, `T6`, `TC07`) hoặc tiêu đề mục rồi đọc đúng đoạn.
+- `document/TEST-REPORT.md`, `document/DEMO.md`: kết quả kiểm thử, kịch bản trình diễn.
 - `.claude/plans/README.md`: kế hoạch và trạng thái từng task. Thực hiện task bằng `/run-task <mã>`.
 
 Khi mã nguồn cần khác đặc tả, sửa `document/DOC.md` trong cùng lần thay đổi và nói rõ với người dùng.
@@ -34,6 +35,7 @@ Trang mới khai báo trong `web/src/routes.jsx` (đường dẫn, vai trò, men
 - Lần đầu: `npm install`, sao chép `.env.example` thành `.env` rồi sửa địa chỉ API
 - `npm start`: quét mã QR bằng Expo Go trên điện thoại cùng mạng Wi-Fi. Điện thoại cần API đã triển khai hoặc `npm run dev`; không gọi được `localhost` và `dev:memory`
 - `npx expo-doctor` và `npx expo export --platform android`: kiểm tra cấu hình và mã nguồn
+- Tạo APK: `npx eas-cli build -p android --profile preview` (cần đăng nhập Expo; địa chỉ API nằm trong `eas.json`)
 - Cài thư viện bằng `npx expo install`, chỉ chọn thư viện chạy được trong Expo Go
 
 Màn hình khai báo trong `mobile/src/navigation/RootNavigator.jsx`. Nội dung cần đăng nhập bọc trong `SignedIn`. Truy vấn không thuộc riêng khách nào thì khai báo `meta: { public: true }`, còn lại bị xóa khi đăng xuất.

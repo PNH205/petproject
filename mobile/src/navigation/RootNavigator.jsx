@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNotifications } from '../api/notifications';
 import SignedIn from '../auth/SignedIn';
 import AccountScreen from '../screens/AccountScreen';
 import AlbumPhotoScreen from '../screens/AlbumPhotoScreen';
@@ -18,7 +19,9 @@ import HomeScreen from '../screens/HomeScreen';
 import LoginScreen from '../screens/LoginScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import PackageScreen from '../screens/PackageScreen';
+import PasswordScreen from '../screens/PasswordScreen';
 import PaymentScreen from '../screens/PaymentScreen';
+import ProfileEditScreen from '../screens/ProfileEditScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import SelectionPhotoScreen from '../screens/SelectionPhotoScreen';
 import SelectionReviewScreen from '../screens/SelectionReviewScreen';
@@ -49,6 +52,7 @@ const tabIcon = (name) => ({ focused, color, size }) => (
 
 function Tabs() {
   const insets = useSafeAreaInsets();
+  const unread = useNotifications().data?.meta.unread;
   const screenOptions = {
     tabBarInactiveTintColor: colors.inkSoft,
     tabBarStyle: { height: TAB_BAR_HEIGHT + insets.bottom },
@@ -60,7 +64,7 @@ function Tabs() {
       <Tab.Screen name="Bookings" component={BookingsScreen}
         options={{ title: 'Đơn của tôi', tabBarIcon: tabIcon('camera') }} />
       <Tab.Screen name="Notifications" component={NotificationsScreen}
-        options={{ title: 'Thông báo', tabBarIcon: tabIcon('notifications') }} />
+        options={{ title: 'Thông báo', tabBarIcon: tabIcon('notifications'), tabBarBadge: unread > 99 ? '99+' : unread || undefined }} />
       <Tab.Screen name="Account" component={AccountScreen}
         options={{ title: 'Tài khoản', tabBarIcon: tabIcon('person') }} />
     </Tab.Navigator>
@@ -91,6 +95,8 @@ export default function RootNavigator() {
           <Stack.Screen name="Album" component={AlbumScreen} options={{ title: 'Duyệt album' }} />
           <Stack.Screen name="AlbumPhoto" component={AlbumPhotoScreen} options={{ title: 'Xem ảnh' }} />
           <Stack.Screen name="Delivery" component={DeliveryScreen} options={{ title: 'Ảnh bàn giao' }} />
+          <Stack.Screen name="ProfileEdit" component={ProfileEditScreen} options={{ title: 'Sửa hồ sơ' }} />
+          <Stack.Screen name="Password" component={PasswordScreen} options={{ title: 'Đổi mật khẩu' }} />
           <Stack.Screen name="DeliveryPhoto" component={DeliveryPhotoScreen} options={{ title: 'Xem ảnh' }} />
         </Stack.Group>
       </Stack.Navigator>

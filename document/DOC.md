@@ -7,7 +7,7 @@
 | Website | Quản trị viên, nhân viên | Quản lý gói chụp, lịch ekip, album bản nháp, ảnh khách chọn và bàn giao |
 | Android (React Native) | Khách hàng | Chọn gói, gửi yêu cầu, thanh toán bằng mã QR, chọn ảnh cần chỉnh và xác nhận album |
 
-**Trạng thái tài liệu:** đã chốt công nghệ, đang xây dựng backend. Các quyết định nằm ở [mục 10](#10-các-quyết-định-thiết-kế).
+**Trạng thái tài liệu:** backend, website và ứng dụng đã làm xong các chức năng P1 và P2, trừ giao diện đăng ký ngày nghỉ (W10); đang triển khai. Các quyết định nằm ở [mục 10](#10-các-quyết-định-thiết-kế).
 
 ## Mục lục
 
@@ -281,7 +281,7 @@ Mức ưu tiên: **P1** là bắt buộc để chạy trọn luồng chính, **P
 | W7 | Xem ảnh khách chọn, tải ảnh đã chỉnh, gửi album hoàn thiện | P1 |
 | W8 | Đối soát khoản chuyển khoản, ghi nhận tiền mặt, bàn giao | P1 |
 | W9 | Quản lý tài khoản nhân viên và khách hàng | P1 |
-| W10 | Đăng ký ngày nghỉ | P2 |
+| W10 | Đăng ký ngày nghỉ (đã có API, chưa có giao diện) | P2 |
 | W11 | Bảng thống kê | P2 |
 | W12 | Danh sách thông báo, nhật ký đơn | P2 |
 
@@ -884,8 +884,8 @@ Thanh điều hướng dưới có bốn mục: **Trang chủ, Đơn của tôi,
 | Xem ảnh | Phóng to, vuốt chuyển ảnh, chọn, ghi chú |
 | Duyệt album | So sánh trước và sau, đánh dấu cần sửa, xác nhận |
 | Tải ảnh | Xem ảnh bàn giao, tải từng ảnh hoặc tất cả, tải lại phần lỗi |
-| Thông báo | Bấm để mở đúng đơn |
-| Tài khoản | Hồ sơ, đổi mật khẩu, đăng xuất |
+| Thông báo | Danh sách, số chưa đọc trên tab, đánh dấu tất cả đã đọc; bấm để mở đúng đơn |
+| Tài khoản | Hồ sơ, sửa họ tên và số điện thoại, đổi mật khẩu, đăng xuất |
 
 Chi tiết các màn hình:
 
@@ -1008,7 +1008,7 @@ Luồng xử lý trong backend: `route → xác thực → phân quyền → ki�
 
 **Phiên đăng nhập.** JWT có hạn 7 ngày. Mỗi request, backend đọc lại người dùng để tài khoản bị khóa mất quyền ngay. Ứng dụng di động lưu token bằng `expo-secure-store`, không dùng AsyncStorage vì AsyncStorage không mã hóa. Website lưu token trong `localStorage` để giữ phiên khi tải lại trang; gặp `401` thì xóa phiên và về trang đăng nhập.
 
-**Thông báo.** Phiên bản đầu lưu trong MongoDB; ứng dụng tải lại khi mở màn hình hoặc kéo để làm mới. Thông báo đẩy qua Firebase là hướng mở rộng.
+**Thông báo.** Phiên bản đầu lưu trong MongoDB; ứng dụng tải lại mỗi phút khi đang mở, khi mở màn hình hoặc kéo để làm mới. Thông báo đẩy qua Firebase là hướng mở rộng.
 
 **Mã QR.** Thông tin tài khoản nhận tiền đặt trong biến môi trường của backend. Backend tạo URL ảnh VietQR từ ngân hàng, số tài khoản, số tiền và mã đơn. Nội dung chuyển khoản chỉ chứa mã đơn bỏ dấu gạch, không chứa tên hay số điện thoại của khách. Hệ thống không nhận được tín hiệu từ ngân hàng nên bước đối soát của admin là bắt buộc.
 
@@ -1117,3 +1117,4 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 30/12/2026 | Làm rõ API thông báo và thống kê: số chưa đọc, cách tính theo ngày, cấu trúc trả về |
 | 30/12/2026 | Làm trang Tổng quan, tab Nhật ký, chuông thông báo; danh sách đơn nhận thêm bộ lọc `pendingPayment` |
 | 30/12/2026 | Làm ứng dụng từ đặt lịch đến tải ảnh; gói trả thêm `depositAmount`, tải ảnh trả thêm `format`; làm rõ các màn hình Android |
+| 30/12/2026 | Làm Thông báo và Tài khoản trong ứng dụng; thêm cấu hình triển khai website và tạo APK |

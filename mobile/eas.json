@@ -1,0 +1,17 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://pstudio-booking-api.onrender.com/api/v1",
+        "EXPO_PUBLIC_STUDIO_PHONE": "0900000001"
+      }
+    }
+  }
+}
