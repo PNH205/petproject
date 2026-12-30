@@ -1,5 +1,6 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { useState } from 'react';
+import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, text } from '../theme';
 import { formatDate, today } from '../utils/format';
 
@@ -13,15 +14,25 @@ const fromPicker = (date) =>
 
 // value và onChange dùng dạng YYYY-MM-DD. Không cho chọn ngày đã qua.
 export default function DateField({ label, value, onChange, error }) {
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const picker = {
+    mode: 'date',
+    value: toPicker(value || today()),
+    minimumDate: toPicker(today()),
+    onValueChange: (event, date) => onChange(fromPicker(date)),
+  };
+
   function open() {
     Keyboard.dismiss();
-    DateTimePickerAndroid.open({
-      mode: 'date',
-      value: toPicker(value || today()),
-      minimumDate: toPicker(today()),
-      onValueChange: (event, date) => onChange(fromPicker(date)),
-    });
+    if (Platform.OS === 'android') {
+      DateTimePickerAndroid.open(picker);
+      return;
+    }
+    // iOS không có hộp chọn ngày, nên mở lịch ngay dưới ô và chọn sẵn hôm nay. Chỉ dùng khi chạy thử bằng Expo Go.
+    if (!value) onChange(today());
+    setCalendarOpen(!calendarOpen);
   }
+
   return (
     <View style={styles.field}>
       <Text style={text.label}>{label}</Text>
@@ -29,6 +40,7 @@ export default function DateField({ label, value, onChange, error }) {
         onPress={open} style={[styles.input, error && styles.invalid]}>
         <Text style={value ? styles.value : styles.placeholder}>{value ? formatDate(value) : 'Chọn ngày'}</Text>
       </Pressable>
+      {calendarOpen && <DateTimePicker {...picker} display="inline" locale="vi-VN" themeVariant="light" accentColor={colors.ink} />}
       {error && <Text style={text.error}>{error}</Text>}
     </View>
   );
