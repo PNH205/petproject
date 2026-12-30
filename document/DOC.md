@@ -645,7 +645,7 @@ Lỗi:
 | Phương thức | Đường dẫn | Đầu vào | Đầu ra | Quyền |
 |---|---|---|---|---|
 | POST | `/bookings` | `packageId, preferredDate, preferredSlot, locationType, address, peopleCount, customerNote` | Đơn | Customer |
-| GET | `/bookings` | `?status&q&from&to&page` | Danh sách, tự giới hạn theo vai trò | Đã đăng nhập |
+| GET | `/bookings` | `?status&q&from&to&pendingPayment&page` | Danh sách, tự giới hạn theo vai trò; `pendingPayment=true` chỉ lấy đơn có khoản chờ đối soát, không có tác dụng với Staff | Đã đăng nhập |
 | GET | `/bookings/:id` | – | Đơn, ekip, tổng hợp thanh toán | Người liên quan |
 | PUT | `/bookings/:id` | Các trường khách đã nhập, trừ gói | Đơn | Chủ đơn, khi `pending` |
 | POST | `/bookings/:id/confirm` | `startAt, endAt, crew[{staffId, position}], editorId` | Đơn | Admin (T1) |
@@ -801,7 +801,7 @@ Phản hồi `200` (rút gọn):
 | Gói chụp | `/packages` | Admin | Danh sách, thêm, sửa, ngừng bán |
 | Tài khoản | `/users` | Admin | Nhân viên, khách hàng, khóa tài khoản |
 
-Trang Tổng quan thuộc P2. Khi chưa có, `/` chuyển admin đến `/bookings` và nhân viên đến `/my-work`. Tài khoản `customer` đăng nhập website thì được báo dùng ứng dụng di động và không giữ phiên.
+Admin vào Tổng quan sau khi đăng nhập; nhân viên mở `/` thì được chuyển đến `/my-work`. Trang này gồm buổi chụp hôm nay, đơn chờ duyệt, khoản chờ đối soát, đơn chờ bàn giao và thống kê, mặc định từ đầu tháng đến hôm nay. Chuông thông báo có trên mọi trang, tự cập nhật mỗi phút; bấm một thông báo thì đánh dấu đã đọc và mở đúng đơn. Tài khoản `customer` đăng nhập website thì được báo dùng ứng dụng di động và không giữ phiên.
 
 Xếp lịch trên website: giờ bắt đầu gợi ý theo buổi khách muốn (sáng 08:00, chiều 14:00, tối 18:00), giờ kết thúc cộng thêm thời lượng gói; admin sửa được cả hai. Mỗi vị trí trong ekip chọn được nhiều người. Người chỉnh ảnh không cần rảnh trong giờ chụp.
 
@@ -1104,3 +1104,4 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 25/12/2026 | Chuẩn bị triển khai backend: `TRUST_PROXY`, dừng êm, `GET /health` trả IP của người gọi |
 | 25/12/2026 | Làm rõ ứng dụng Android: màn hình mở sau khi đăng nhập, đăng ký; tài khoản nhân viên; nội dung khi chưa đăng nhập |
 | 30/12/2026 | Làm rõ API thông báo và thống kê: số chưa đọc, cách tính theo ngày, cấu trúc trả về |
+| 30/12/2026 | Làm trang Tổng quan, tab Nhật ký, chuông thông báo; danh sách đơn nhận thêm bộ lọc `pendingPayment` |

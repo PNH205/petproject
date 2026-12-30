@@ -33,6 +33,19 @@ export const usePayments = (bookingId) =>
     queryFn: ({ signal }) => api.get(`/bookings/${bookingId}/payments`, { signal }),
   });
 
+export const useBookingLogs = (bookingId) =>
+  useQuery({
+    queryKey: [...BOOKINGS_KEY, 'logs', bookingId],
+    queryFn: ({ signal }) => api.get(`/bookings/${bookingId}/logs`, { signal }),
+  });
+
+// Thống kê của admin, from và to dạng YYYY-MM-DD.
+export const useStats = (params) =>
+  useQuery({
+    queryKey: [...BOOKINGS_KEY, 'stats', params],
+    queryFn: ({ signal }) => api.get('/stats/overview', { params, signal }),
+  });
+
 // startAt, endAt là Date; thiếu hoặc ngược thứ tự thì chưa hỏi backend.
 export function useAvailableStaff({ startAt, endAt, excludeBookingId }) {
   const enabled = Boolean(startAt && endAt && endAt > startAt);

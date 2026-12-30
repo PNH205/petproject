@@ -10,14 +10,15 @@ import StatusBadge, { PaymentBadge } from '../components/StatusBadge';
 import { formatMoney } from '../utils/format';
 import { BookingReasonDialog, ChangeEditorDialog, RescheduleDialog, StepDialog } from './BookingDialogs';
 import BookingInfoTab from './BookingInfoTab';
+import BookingLogsTab from './BookingLogsTab';
 import BookingPaymentsTab from './BookingPaymentsTab';
 import BookingPhotosTab from './BookingPhotosTab';
 
-// Tab Nhật ký làm ở task 2.7.
 const TABS = [
   { key: 'info', label: 'Thông tin', roles: ['admin', 'staff'] },
   { key: 'photos', label: 'Ảnh', roles: ['admin', 'staff'] },
   { key: 'payments', label: 'Thanh toán', roles: ['admin'] },
+  { key: 'logs', label: 'Nhật ký', roles: ['admin', 'staff'] },
 ];
 const CANCELLABLE = ['pending', 'confirmed'];
 const REASON_DIALOGS = ['reject', 'cancel', 'reopen-selection'];
@@ -70,6 +71,7 @@ function BookingDetail({ booking }) {
       {tab.key === 'info' && <BookingInfoTab booking={booking} onOpenDialog={setDialog} />}
       {tab.key === 'photos' && <BookingPhotosTab booking={booking} uploads={uploads} onOpenDialog={setDialog} />}
       {tab.key === 'payments' && <BookingPaymentsTab booking={booking} />}
+      {tab.key === 'logs' && <BookingLogsTab booking={booking} />}
       <LeaveGuard active={uploads.busy} title="Rời trang khi đang tải ảnh?">
         <p>Các ảnh chưa tải xong sẽ bị hủy. Ảnh đã tải xong vẫn được giữ.</p>
       </LeaveGuard>

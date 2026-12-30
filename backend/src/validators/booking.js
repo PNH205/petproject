@@ -1,7 +1,7 @@
 const { z } = require('zod');
 const { STATUSES, SLOTS, LOCATION_TYPES } = require('../models/Booking');
 const { CREW_POSITIONS } = require('../models/CrewSchedule');
-const { pageFields, text, wholeNumber, objectId, date, dateTime } = require('./common');
+const { pageFields, text, wholeNumber, objectId, date, dateTime, flag } = require('./common');
 
 // Ngày quá khứ và địa chỉ bắt buộc là quy tắc nghiệp vụ, kiểm tra ở bookingService.
 const details = z.object({
@@ -34,6 +34,7 @@ module.exports = {
     ...pageFields,
     status: z.enum(STATUSES).optional(),
     q: z.string().trim().max(100).optional(),
+    pendingPayment: flag.default(false),
     from: date.optional(),
     to: date.optional(),
   }),

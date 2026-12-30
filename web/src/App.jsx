@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { useAuth } from './auth/AuthProvider';
 import RequireAuth from './auth/RequireAuth';
 import AppLayout from './components/AppLayout';
@@ -9,12 +9,10 @@ import { appRoutes, homePath } from './routes';
 
 function RoleRoute({ roles, children }) {
   const { user } = useAuth();
-  return roles.includes(user.role) ? children : <ForbiddenPage />;
-}
-
-function HomeRedirect() {
-  const { user } = useAuth();
-  return <Navigate to={homePath(user.role)} replace />;
+  const { pathname } = useLocation();
+  if (roles.includes(user.role)) return children;
+  // "/" là trang chính của admin; vai trò khác mở "/" thì về trang chính của mình.
+  return pathname === '/' ? <Navigate to={homePath(user.role)} replace /> : <ForbiddenPage />;
 }
 
 export default function App() {
@@ -23,7 +21,6 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
-          <Route index element={<HomeRedirect />} />
           {appRoutes.map(({ path, roles, element }) => (
             <Route key={path} path={path} element={<RoleRoute roles={roles}>{element}</RoleRoute>} />
           ))}

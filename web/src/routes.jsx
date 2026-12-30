@@ -1,6 +1,7 @@
 import { matchPath } from 'react-router';
 import BookingDetailPage from './pages/BookingDetailPage';
 import BookingsPage from './pages/BookingsPage';
+import DashboardPage from './pages/DashboardPage';
 import MyWorkPage from './pages/MyWorkPage';
 import PackagesPage from './pages/PackagesPage';
 import SchedulePage from './pages/SchedulePage';
@@ -8,6 +9,7 @@ import UsersPage from './pages/UsersPage';
 
 // Nguồn duy nhất cho đường dẫn, quyền xem và thanh bên. Route không có `menu` thì không hiện trên thanh bên.
 export const appRoutes = [
+  { path: '/', roles: ['admin'], menu: 'Tổng quan', element: <DashboardPage /> },
   { path: '/my-work', roles: ['staff'], menu: 'Việc của tôi', element: <MyWorkPage /> },
   { path: '/bookings', roles: ['admin', 'staff'], menu: 'Đơn', element: <BookingsPage /> },
   { path: '/bookings/:id', roles: ['admin', 'staff'], element: <BookingDetailPage /> },
@@ -16,7 +18,7 @@ export const appRoutes = [
   { path: '/users', roles: ['admin'], menu: 'Tài khoản', element: <UsersPage /> },
 ];
 
-export const homePath = (role) => (role === 'admin' ? '/bookings' : '/my-work');
+export const homePath = (role) => (role === 'admin' ? '/' : '/my-work');
 
 export const menuFor = (role) => appRoutes.filter((r) => r.menu && r.roles.includes(role));
 

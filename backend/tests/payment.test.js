@@ -319,3 +319,16 @@ test('mỗi thao tác tiền đều ghi nhật ký kèm số tiền', async () =
     ['payment_record', 'Tiền cọc 300.000đ'],
   ]);
 });
+
+test('lọc đơn có khoản chờ đối soát; nhân viên gửi bộ lọc này thì bị bỏ qua', async () => {
+  const pendingId = id;
+  ok(await claim());
+  await makeBooking();
+  const codes = async (auth, query) => ok(await ctx.api.get(`/api/v1/bookings${query}`).set(auth)).map((b) => b._id);
+  assert.deepEqual(await codes(admin.auth, '?pendingPayment=true'), [pendingId]);
+  assert.equal((await codes(admin.auth, '?pendingPayment=false')).length, 2);
+  assert.equal((await codes(editor.auth, '?pendingPayment=true')).length, 2);
+  const [payment] = await Payment.find();
+  ok(await review(payment, 'confirm'));
+  assert.deepEqual(await codes(admin.auth, '?pendingPayment=true'), []);
+});

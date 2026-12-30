@@ -4,6 +4,7 @@ const CrewSchedule = require('../models/CrewSchedule');
 const BookingLog = require('../models/BookingLog');
 const Notification = require('../models/Notification');
 const Package = require('../models/Package');
+const Payment = require('../models/Payment');
 const Photo = require('../models/Photo');
 const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
@@ -132,11 +133,15 @@ async function create(customer, { packageId, ...input }) {
   });
 }
 
-async function list(user, { status, q, from, to, page, limit }) {
+async function list(user, { status, q, from, to, pendingPayment, page, limit }) {
   const conditions = [await accessFilter(user)];
   if (status) conditions.push({ status });
   if (from) conditions.push({ startAt: { $gte: startOfVnDay(from) } });
   if (to) conditions.push({ startAt: { $lt: endOfVnDay(to) } });
+  // Nhân viên không xem việc thu tiền nên bộ lọc này không có tác dụng với họ.
+  if (pendingPayment && user.role !== 'staff') {
+    conditions.push({ _id: { $in: await Payment.distinct('bookingId', { status: 'pending' }) } });
+  }
   if (q) {
     const pattern = new RegExp(escapeRegex(q), 'i');
     const customerIds = await User.distinct('_id', {
