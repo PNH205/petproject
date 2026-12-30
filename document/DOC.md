@@ -746,6 +746,13 @@ Chi tiết của các API thanh toán:
 - Khoản `pending` đối soát được ở mọi trạng thái đơn, kể cả `cancelled`.
 - Không hủy được khoản đã thu nếu số đã trả thành âm vì còn khoản hoàn tiền: trả `409 REFUND_DEPENDS_ON_PAYMENT`.
 
+Chi tiết của các API thông báo, thống kê:
+
+- `GET /notifications` trả số chưa đọc ở `meta.unread`; số này luôn là tổng, không phụ thuộc bộ lọc và trang. `unread=true` chỉ lấy thông báo chưa đọc.
+- Đánh dấu đọc lại giữ nguyên thời điểm đọc đầu tiên. Thông báo của người khác trả `404`. `PUT /notifications/read-all` trả `{ updatedCount }`.
+- `GET /stats/overview` bắt buộc có `from`, `to` dạng `YYYY-MM-DD` theo giờ Việt Nam, tính trọn ngày. Trả `{ bookings: { total, byStatus }, revenue: { collected, refunded, net }, topPackages: [{ packageId, name, bookingCount }] }`.
+- Số đơn và gói phổ biến tính theo ngày khách gửi đơn, gồm cả đơn bị từ chối hoặc đã hủy; `byStatus` là trạng thái hiện tại. Doanh thu tính theo ngày admin xác nhận khoản tiền.
+
 ### 6.7. Ví dụ: duyệt đơn
 
 `POST /api/v1/bookings/665f1c.../confirm`
@@ -1096,3 +1103,4 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 24/12/2026 | Danh sách đơn trả thêm `payment`; làm rõ nhãn "Chưa cọc", "Chờ đối soát" trên website |
 | 25/12/2026 | Chuẩn bị triển khai backend: `TRUST_PROXY`, dừng êm, `GET /health` trả IP của người gọi |
 | 25/12/2026 | Làm rõ ứng dụng Android: màn hình mở sau khi đăng nhập, đăng ký; tài khoản nhân viên; nội dung khi chưa đăng nhập |
+| 30/12/2026 | Làm rõ API thông báo và thống kê: số chưa đọc, cách tính theo ngày, cấu trúc trả về |

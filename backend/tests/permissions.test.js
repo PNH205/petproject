@@ -50,11 +50,16 @@ const MATRIX = {
     ['get', '/', STUDIO], ['get', '/available-staff', ADMIN],
     ['post', '/day-offs', STUDIO, {}], ['delete', '/day-offs/:id', STUDIO],
   ],
+  notifications: [['get', '/', ROLES], ['put', '/read-all', ROLES], ['put', '/:id/read', ROLES]],
+  stats: [
+    ['get', '/overview', ADMIN, undefined, '?from=2026-12-01&to=2026-12-31'],
+  ],
 };
 
 const FILES = {
   auth: 'authRoutes', users: 'userRoutes', packages: 'packageRoutes', bookings: 'bookingRoutes',
   photos: 'photoRoutes', payments: 'paymentRoutes', schedules: 'scheduleRoutes',
+  notifications: 'notificationRoutes', stats: 'statsRoutes',
 };
 
 test('ma trận quyền kê đủ mọi route đang có', () => {

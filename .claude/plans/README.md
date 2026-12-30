@@ -28,7 +28,7 @@ Kế hoạch có ba tầng: file này (toàn dự án) → `PLAN.md` của từn
 | 1.5 | [Album hoàn thiện](phase-1-backend/1.5-final-album.md) | 1.4 | P1 | done | 88 ca kiểm thử đạt (13 ca mới); chưa thử với Cloudinary thật (1.7) |
 | 1.6 | [Thanh toán QR và bàn giao](phase-1-backend/1.6-payment-delivery.md) | 1.5 | P1 | done | 104 ca kiểm thử đạt (16 ca mới); chưa quét thử mã QR bằng ứng dụng ngân hàng |
 | 1.7 | [Kiểm thử trọn luồng](phase-1-backend/1.7-e2e-tests.md) | 1.6 | P1 | done | 110 ca kiểm thử đạt, đủ TC01 đến TC17; 13 kiểm tra với Cloudinary thật đạt; API chạy được với Atlas |
-| 1.8 | [Thông báo và thống kê](phase-1-backend/1.8-notifications-stats.md) | 1.7 | P2 | todo | |
+| 1.8 | [Thông báo và thống kê](phase-1-backend/1.8-notifications-stats.md) | 1.7 | P2 | done | 125 ca kiểm thử đạt (13 ca mới) |
 | 2.1 | [Khung website và đăng nhập](phase-2-website/2.1-scaffold-auth.md) | 0.1 | P1 | done | 45 kiểm tra trên Chrome đạt |
 | 2.2 | [Gói chụp và tài khoản](phase-2-website/2.2-packages-users.md) | 2.1 | P1 | done | 59 kiểm tra trên Chrome đạt |
 | 2.3 | [Danh sách, chi tiết và duyệt đơn](phase-2-website/2.3-bookings.md) | 2.1, 1.2 | P1 | done | 56 kiểm tra trên Chrome đạt; cảnh báo chưa cọc (BR-08) để 2.6 vì chưa có API thanh toán |
