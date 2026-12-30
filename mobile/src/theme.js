@@ -20,5 +20,7 @@ export const text = {
   title: { fontSize: 24, fontWeight: '700', color: colors.ink },
   heading: { fontSize: 18, fontWeight: '600', color: colors.ink },
   body: { fontSize: 16, lineHeight: 24, color: colors.ink },
+  label: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  error: { fontSize: 14, color: colors.danger },
   soft: { fontSize: 15, lineHeight: 22, color: colors.inkSoft },
 };

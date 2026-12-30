@@ -32,6 +32,16 @@ export function ErrorState({ error, onRetry, retrying, children }) {
   );
 }
 
+// Chọn trạng thái theo kết quả của truy vấn: đang tải, lỗi, trống hoặc có dữ liệu.
+// empty là phần hiện khi danh sách rỗng; children là hàm nhận dữ liệu.
+export function QueryState({ query, empty = null, children }) {
+  const { data, error, isFetching, refetch } = query;
+  // Dữ liệu cũ không còn giá trị khi backend báo không tìm thấy.
+  if (data && error?.status !== 404) return data.data.length === 0 ? empty : children(data);
+  if (error) return <ErrorState error={error} onRetry={refetch} retrying={isFetching} />;
+  return <Loading />;
+}
+
 const styles = StyleSheet.create({
   state: { flex: 1, padding: 24, alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: colors.paper },
   centered: { textAlign: 'center' },

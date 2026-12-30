@@ -17,7 +17,15 @@
     },
     "plugins": [
       "expo-secure-store",
-      "expo-font"
+      "expo-font",
+      "expo-image",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-media-library",
+        {
+          "granularPermissions": []
+        }
+      ]
     ],
     "platforms": [
       "android"

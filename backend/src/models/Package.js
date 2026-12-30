@@ -1,4 +1,5 @@
 const { Schema, model } = require('mongoose');
+const { depositAmount } = require('../utils/money');
 
 const CATEGORIES = ['portrait', 'wedding', 'family', 'event', 'product'];
 const integer = { validator: Number.isInteger, message: '{PATH} phải là số nguyên' };
@@ -24,6 +25,7 @@ const packageSchema = new Schema(
     toJSON: {
       transform(_doc, ret) {
         delete ret.__v;
+        ret.depositAmount = depositAmount(ret.price); // Để khách thấy tiền cọc trước khi đặt.
         return ret;
       },
     },

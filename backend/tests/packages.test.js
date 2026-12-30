@@ -17,6 +17,7 @@ test('ai cũng xem được gói, chỉ admin tạo được', async () => {
   assert.equal((await ctx.api.post('/api/v1/packages').set(customer.auth).send(pkg)).status, 403);
   const created = await ctx.api.post('/api/v1/packages').set(admin.auth).send(pkg);
   assert.equal(created.status, 201);
+  assert.equal(created.body.data.depositAmount, 300000);
   assert.equal((await ctx.api.get(`/api/v1/packages/${created.body.data._id}`)).status, 200);
   assert.equal((await ctx.api.get('/api/v1/packages')).body.meta.total, 1);
 });

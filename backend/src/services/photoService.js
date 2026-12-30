@@ -217,7 +217,7 @@ async function download(user, id, type) {
   }
   const image = photo[type];
   if (!image) throw new ApiError(404, 'NOT_FOUND', 'Ảnh chưa có bản chỉnh');
-  return { url: storage.downloadUrl(image) };
+  return { url: storage.downloadUrl(image), format: image.format };
 }
 
 module.exports = { uploadDrafts, list, remove, setSelection, uploadFinal, setRevision, download };

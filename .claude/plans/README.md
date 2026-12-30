@@ -37,12 +37,12 @@ Kế hoạch có ba tầng: file này (toàn dự án) → `PLAN.md` của từn
 | 2.6 | [Thanh toán và bàn giao](phase-2-website/2.6-payment-delivery.md) | 2.3, 1.6 | P1 | done | |
 | 2.7 | [Tổng quan, nhật ký, thông báo](phase-2-website/2.7-dashboard.md) | 2.6, 1.8 | P2 | done | 30 kiểm tra trên Chrome đạt; thêm bộ lọc `pendingPayment` ở backend (126 ca kiểm thử đạt) |
 | 3.1 | [Khung ứng dụng và đăng nhập](phase-3-mobile/3.1-scaffold-auth.md) | 0.1 | P1 | blocked | expo-doctor 20/20, xuất bản Android đạt; luồng đăng nhập đã thử trên trình duyệt; chờ người dùng thử bằng Expo Go |
-| 3.2 | [Gói chụp và đặt lịch](phase-3-mobile/3.2-packages-booking.md) | 3.1, 1.1 | P1 | todo | |
-| 3.3 | [Đơn của tôi](phase-3-mobile/3.3-my-bookings.md) | 3.2, 1.2 | P1 | todo | |
-| 3.4 | [Thanh toán QR](phase-3-mobile/3.4-qr-payment.md) | 3.3, 1.6 | P1 | todo | |
-| 3.5 | [Chọn ảnh](phase-3-mobile/3.5-photo-selection.md) | 3.3, 1.4 | P1 | todo | |
-| 3.6 | [Duyệt album](phase-3-mobile/3.6-album-review.md) | 3.5, 1.5 | P1 | todo | |
-| 3.7 | [Tải ảnh bàn giao](phase-3-mobile/3.7-download.md) | 3.6, 1.6 | P1 | todo | |
+| 3.2 | [Gói chụp và đặt lịch](phase-3-mobile/3.2-packages-booking.md) | 3.1, 1.1 | P1 | blocked | Đã thử trên trình duyệt với backend tạm, xuất bản Android đạt; chờ người dùng thử trên điện thoại |
+| 3.3 | [Đơn của tôi](phase-3-mobile/3.3-my-bookings.md) | 3.2, 1.2 | P1 | blocked | Đã thử trên trình duyệt với backend tạm, xuất bản Android đạt; chờ người dùng thử trên điện thoại |
+| 3.4 | [Thanh toán QR](phase-3-mobile/3.4-qr-payment.md) | 3.3, 1.6 | P1 | blocked | Đã thử trên trình duyệt với backend tạm, xuất bản Android đạt; chờ người dùng thử trên điện thoại |
+| 3.5 | [Chọn ảnh](phase-3-mobile/3.5-photo-selection.md) | 3.3, 1.4 | P1 | blocked | Đã thử trên trình duyệt với backend tạm, xuất bản Android đạt; chờ người dùng thử trên điện thoại |
+| 3.6 | [Duyệt album](phase-3-mobile/3.6-album-review.md) | 3.5, 1.5 | P1 | blocked | Đã thử trên trình duyệt với backend tạm, xuất bản Android đạt; chờ người dùng thử trên điện thoại |
+| 3.7 | [Tải ảnh bàn giao](phase-3-mobile/3.7-download.md) | 3.6, 1.6 | P1 | blocked | Đã thử trên trình duyệt với backend tạm, xuất bản Android đạt; chờ người dùng thử trên điện thoại |
 | 3.8 | [Thông báo và hồ sơ](phase-3-mobile/3.8-notifications-profile.md) | 3.7, 1.8 | P2 | todo | |
 | 4.1 | [Triển khai backend](phase-4-release/4.1-deploy-backend.md) | 1.7 | P1 | blocked | Đã chuẩn bị cấu hình cho Render, 112 ca kiểm thử đạt; chờ người dùng tạo tài khoản và triển khai |
 | 4.2 | [Triển khai website](phase-4-release/4.2-deploy-website.md) | 4.1, 2.6 | P1 | todo | |

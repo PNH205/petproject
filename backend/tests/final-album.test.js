@@ -246,7 +246,7 @@ test('TC13: khách chỉ tải được bản hoàn thiện sau khi bàn giao', 
   }
   await setStatus('delivered');
   const res = await download(photos[0], 'final', customer.auth);
-  assert.deepEqual(res.body.data, { url: 'https://download.test/secret-final-1' });
+  assert.deepEqual(res.body.data, { url: 'https://download.test/secret-final-1', format: 'png' });
   assertError(await download(photos[0], 'draft', customer.auth), 403, 'FORBIDDEN');
   assertError(await download(extra, 'final', customer.auth), 404, 'NOT_FOUND');
   const stranger = await ctx.makeUser('customer', { email: 'other@test.vn' });

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import { api } from '../api/client';
 import { endSession, getSession, startSession, subscribe } from '../api/session';
 
@@ -23,7 +24,10 @@ export default function AuthProvider({ children }) {
     if (token) return;
     queryClient.removeQueries({ predicate: (query) => !query.meta?.public });
     queryClient.getMutationCache().clear();
-  }, [token, queryClient]);
+    if (!endedBy) return; // Vừa mở ứng dụng và chưa đăng nhập: giữ ảnh bìa các gói.
+    Image.clearMemoryCache();
+    Image.clearDiskCache();
+  }, [token, endedBy, queryClient]);
 
   async function enter({ token: newToken, user }) {
     queryClient.setQueryData(ME_KEY, user);

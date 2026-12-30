@@ -640,6 +640,8 @@ Lỗi:
 | PUT | `/packages/:id` | Các trường cần sửa | Gói | Admin |
 | DELETE | `/packages/:id` | – | Gói với `isActive = false` | Admin |
 
+Gói trả về có thêm `depositAmount`, tiền cọc tính theo BR-08, để ứng dụng hiển thị trước khi khách đặt.
+
 ### 6.4. Đơn đặt lịch
 
 | Phương thức | Đường dẫn | Đầu vào | Đầu ra | Quyền |
@@ -705,7 +707,7 @@ Chi tiết của các API trên:
 - Khi chọn ảnh, `note` tối đa 500 ký tự; không gửi `note` thì giữ ghi chú cũ, gửi chuỗi rỗng hoặc bỏ chọn thì xóa ghi chú.
 - Nộp bản chỉnh hoặc đánh dấu cần sửa cho ảnh khách không chọn trả `409 PHOTO_NOT_SELECTED`. Nộp bản mới sẽ tăng `version`, xóa dấu cần sửa và xóa file bản cũ.
 - Đánh dấu cần sửa phải kèm `note` (tối đa 500 ký tự); bỏ đánh dấu thì xóa `note`. Hết lượt sửa thì không đánh dấu được, trả `409 NO_REVISIONS_LEFT`.
-- Tải ảnh trả `{ url }`. Không đủ quyền trả `403`, gồm thợ chụp không phải người chỉnh ảnh và khách khi đơn chưa `delivered`; ảnh chưa có bản chỉnh trả `404`.
+- Tải ảnh trả `{ url, format }`; `format` là đuôi file của bản được tải, ví dụ `jpg`. Không đủ quyền trả `403`, gồm thợ chụp không phải người chỉnh ảnh và khách khi đơn chưa `delivered`; ảnh chưa có bản chỉnh trả `404`.
 
 Bản chỉnh đang làm dở không được trả cho khách: trường `final` chỉ xuất hiện trong phản hồi cho khách khi đơn ở `reviewing`, `approved` hoặc `delivered`.
 
@@ -881,17 +883,26 @@ Thanh điều hướng dưới có bốn mục: **Trang chủ, Đơn của tôi,
 | Chọn ảnh | Lưới ảnh, bộ đếm, phí vượt gói |
 | Xem ảnh | Phóng to, vuốt chuyển ảnh, chọn, ghi chú |
 | Duyệt album | So sánh trước và sau, đánh dấu cần sửa, xác nhận |
-| Tải ảnh | Tải từng ảnh hoặc tất cả |
+| Tải ảnh | Xem ảnh bàn giao, tải từng ảnh hoặc tất cả, tải lại phần lỗi |
 | Thông báo | Bấm để mở đúng đơn |
 | Tài khoản | Hồ sơ, đổi mật khẩu, đăng xuất |
+
+Chi tiết các màn hình:
+
+- Dòng thời gian của đơn bị từ chối hoặc đã hủy chỉ có bước gửi yêu cầu và bước kết thúc kèm lý do.
+- Thông tin ảnh của một album được tải hết khi mở để lọc và đếm đúng; file ảnh chỉ tải khi cuộn tới.
+- Phí ở thanh dưới màn hình Chọn ảnh được tính ngay trên điện thoại; màn hình xem lại dùng số của backend.
+- Mã QR là ảnh SVG nên ứng dụng chụp lại thành PNG rồi mới lưu vào máy. Mã QR và ảnh bàn giao đều vào album `Photo Studio` của thư viện; ứng dụng chỉ xin quyền ghi.
+- Tải tất cả chạy lần lượt khi màn hình đang mở; rời màn hình thì dừng sau ảnh đang tải.
+- Số điện thoại studio lấy từ biến `EXPO_PUBLIC_STUDIO_PHONE` khi tạo bản cài đặt.
 
 ```mermaid
 flowchart LR
     H[Trang chủ] --> G[Chi tiết gói]
     G --> DL{Đã đăng nhập?}
     DL -->|Chưa| LG[Đăng nhập]
-    LG --> F[Đặt lịch]
-    DL -->|Rồi| F
+    LG --> G
+    DL -->|Rồi| F[Đặt lịch]
     F --> CT[Chi tiết đơn]
     O[Đơn của tôi] --> CT
     N[Thông báo] --> CT
@@ -1105,3 +1116,4 @@ Không cắt bước nào trong chuỗi gửi yêu cầu, duyệt, chọn ảnh,
 | 25/12/2026 | Làm rõ ứng dụng Android: màn hình mở sau khi đăng nhập, đăng ký; tài khoản nhân viên; nội dung khi chưa đăng nhập |
 | 30/12/2026 | Làm rõ API thông báo và thống kê: số chưa đọc, cách tính theo ngày, cấu trúc trả về |
 | 30/12/2026 | Làm trang Tổng quan, tab Nhật ký, chuông thông báo; danh sách đơn nhận thêm bộ lọc `pendingPayment` |
+| 30/12/2026 | Làm ứng dụng từ đặt lịch đến tải ảnh; gói trả thêm `depositAmount`, tải ảnh trả thêm `format`; làm rõ các màn hình Android |

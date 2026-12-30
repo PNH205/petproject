@@ -12,6 +12,24 @@ export const BOOKING_STATUS = {
   cancelled: { label: 'Đã hủy', tone: 'gray' },
 };
 
+export const PACKAGE_CATEGORY = {
+  portrait: 'Chân dung',
+  wedding: 'Ảnh cưới',
+  family: 'Gia đình',
+  event: 'Sự kiện',
+  product: 'Sản phẩm',
+};
+
+export const SLOT_LABEL = { morning: 'Sáng', afternoon: 'Chiều', evening: 'Tối' };
+
+export const LOCATION_LABEL = { studio: 'Tại studio', outdoor: 'Bên ngoài' };
+
+export const POSITION_LABEL = { photographer: 'Thợ chụp', assistant: 'Trợ lý', makeup: 'Trang điểm' };
+
+export const PAYMENT_TYPE = { deposit: 'Tiền cọc', payment: 'Thanh toán', refund: 'Hoàn tiền' };
+
+export const PAYMENT_METHOD = { cash: 'Tiền mặt', bank_transfer: 'Chuyển khoản' };
+
 export const PAYMENT_STATUS = {
   pending: { label: 'Chờ đối soát', tone: 'amber' },
   confirmed: { label: 'Đã nhận', tone: 'green' },

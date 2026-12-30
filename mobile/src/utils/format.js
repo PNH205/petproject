@@ -24,6 +24,9 @@ export function formatDate(value) {
   return `${twoDigits(date.getUTCDate())}/${twoDigits(date.getUTCMonth() + 1)}/${date.getUTCFullYear()}`;
 }
 
+// Hôm nay theo giờ Việt Nam, dạng YYYY-MM-DD.
+export const today = () => toVietnamTime(new Date()).toISOString().slice(0, 10);
+
 export function formatTime(value) {
   if (!value) return EMPTY;
   const date = toVietnamTime(value);

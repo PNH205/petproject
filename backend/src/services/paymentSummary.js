@@ -1,10 +1,8 @@
 const Payment = require('../models/Payment');
+const { depositAmount } = require('../utils/money');
 
 const DEPOSIT_STATUSES = ['confirmed', 'shot', 'selecting'];
 const BALANCE_STATUSES = ['editing', 'reviewing', 'approved'];
-
-// 30% giá gói (BR-08), làm tròn lên hàng nghìn. Nhân trước khi chia để không sai số thập phân.
-const depositAmount = (price) => Math.min(price, Math.ceil((price * 3) / 10000) * 1000);
 
 // Khoản khách được trả lúc này (BR-12), `null` nếu không có.
 function amountDue(booking, { paid, remaining, hasPending }) {
